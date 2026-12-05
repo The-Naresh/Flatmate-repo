@@ -15,15 +15,80 @@ const uploadRoutes = require('./routes/upload');
 const app = express();
 const PORT = process.env.PORT || 5000;
 
+app.set('trust proxy', 1);
+
+function normalizeOrigin(origin) {
+  return String(origin || '')
+    .trim()
+    .replace(/\/+$/, '');
+}
+
+const DEFAULT_CLIENT_URLS = ['http://localhost:3000', 'https://flatmate-197.vercel.app'];
+
+const configuredClientUrls = process.env.CLIENT_URL
+  ? process.env.CLIENT_URL.split(',').map(normalizeOrigin).filter(Boolean)
+  : [];
+
+const rawClientUrls =
+  configuredClientUrls.length === 0
+    ? DEFAULT_CLIENT_URLS
+    : Array.from(new Set([...configuredClientUrls, 'https://flatmate-197.vercel.app']));
+
+function isOriginAllowed(origin) {
+  if (!origin) return true; // allow curl, Postman, server-to-server, and health checks
+  const normalized = normalizeOrigin(origin);
+
+  for (const allowed of rawClientUrls) {
+    if (allowed === '*' || allowed === normalized) return true;
+
+    // Support wildcard patterns like https://*.vercel.app
+    if (allowed.includes('*')) {
+      const escaped = allowed
+        .replace(/[.+?^${}()|[\]\\]/g, '\\$&')
+        .replace(/\\\*/g, '.*');
+      if (new RegExp(`^${escaped}$`, 'i').test(normalized)) {
+        return true;
+      }
+    }
+
+    // Also allow Vercel preview deployments for a configured https://<project>.vercel.app URL
+    const vercelMatch = allowed.match(/^https:\/\/([a-z0-9-]+)\.vercel\.app$/i);
+    if (vercelMatch) {
+      const projectPrefix = vercelMatch[1].replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      if (new RegExp(`^https://${projectPrefix}(-[a-z0-9-]+)?\\.vercel\\.app$`, 'i').test(normalized)) {
+        return true;
+      }
+    }
+  }
+
+  return false;
+}
+
 app.use(
   cors({
-    origin: process.env.CLIENT_URL ? process.env.CLIENT_URL.split(',') : ['http://localhost:3000'],
+    origin(origin, callback) {
+      if (isOriginAllowed(origin)) {
+        return callback(null, true);
+      }
+      console.warn(`CORS blocked origin: ${origin}. Allowed CLIENT_URL: ${rawClientUrls.join(', ')}`);
+      return callback(new Error(`CORS policy does not allow origin: ${origin}`));
+    },
     credentials: true,
+    optionsSuccessStatus: 204,
   })
 );
 app.use(express.json({ limit: '10mb' }));
 app.use(express.urlencoded({ extended: true }));
 app.use('/uploads', express.static(path.join(__dirname, '../uploads')));
+
+app.get('/', (_req, res) => {
+  res.json({
+    status: 'ok',
+    service: 'NestMate API',
+    health: '/api/health',
+    dbMode: getDbMode(),
+  });
+});
 
 app.get('/api/health', (_req, res) => {
   res.json({

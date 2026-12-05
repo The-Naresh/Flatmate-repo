@@ -93,7 +93,7 @@ async function connectDB() {
   const allowFallback = process.env.ALLOW_LOCAL_DB_FALLBACK !== 'false';
 
   try {
-    await mongoose.connect(uri, { serverSelectionTimeoutMS: 2500 });
+    await mongoose.connect(uri, { serverSelectionTimeoutMS: 10000 });
     mode = 'mongoose';
     console.log('Connected to MongoDB');
     await seedIfEmpty();
