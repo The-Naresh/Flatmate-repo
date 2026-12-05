@@ -23,16 +23,20 @@ function normalizeOrigin(origin) {
     .replace(/\/+$/, '');
 }
 
-const DEFAULT_CLIENT_URLS = ['http://localhost:3000', 'https://flatmate-197.vercel.app'];
+const DEFAULT_CLIENT_URLS = [
+  'http://localhost:3000',
+  'https://flatmate-197.vercel.app',
+  'https://flatmate-repo-hydrogen.vercel.app',
+  'https://flatmate-*.vercel.app',
+];
 
 const configuredClientUrls = process.env.CLIENT_URL
   ? process.env.CLIENT_URL.split(',').map(normalizeOrigin).filter(Boolean)
   : [];
 
-const rawClientUrls =
-  configuredClientUrls.length === 0
-    ? DEFAULT_CLIENT_URLS
-    : Array.from(new Set([...configuredClientUrls, 'https://flatmate-197.vercel.app']));
+const rawClientUrls = Array.from(
+  new Set([...configuredClientUrls, ...DEFAULT_CLIENT_URLS])
+);
 
 function isOriginAllowed(origin) {
   if (!origin) return true; // allow curl, Postman, server-to-server, and health checks
@@ -41,12 +45,13 @@ function isOriginAllowed(origin) {
   for (const allowed of rawClientUrls) {
     if (allowed === '*' || allowed === normalized) return true;
 
-    // Support wildcard patterns like https://*.vercel.app
+    // Support wildcard patterns like https://*.vercel.app or https://flatmate-*.vercel.app
     if (allowed.includes('*')) {
-      const escaped = allowed
-        .replace(/[.+?^${}()|[\]\\]/g, '\\$&')
-        .replace(/\\\*/g, '.*');
-      if (new RegExp(`^${escaped}$`, 'i').test(normalized)) {
+      const pattern = allowed
+        .split('*')
+        .map((part) => part.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'))
+        .join('[^./]*');
+      if (new RegExp(`^${pattern}$`, 'i').test(normalized)) {
         return true;
       }
     }
@@ -71,7 +76,9 @@ app.use(
         return callback(null, true);
       }
       console.warn(`CORS blocked origin: ${origin}. Allowed CLIENT_URL: ${rawClientUrls.join(', ')}`);
-      return callback(new Error(`CORS policy does not allow origin: ${origin}`));
+      const err = new Error(`CORS policy does not allow origin: ${origin}`);
+      err.status = 403;
+      return callback(err);
     },
     credentials: true,
     optionsSuccessStatus: 204,
