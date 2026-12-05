@@ -1,0 +1,132 @@
+{
+  "info": {
+    "name": "NestMate Flatmate & Room Finder MVP API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:5000" },
+    { "key": "token", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Health Check",
+      "request": {
+        "method": "GET",
+        "url": "{{baseUrl}}/api/health"
+      }
+    },
+    {
+      "name": "Auth - Login (Demo User)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"email\": \"alex@nestmate.dev\",\n  \"password\": \"password123\"\n}"
+        },
+        "url": "{{baseUrl}}/api/auth/login"
+      }
+    },
+    {
+      "name": "Auth - Register",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"name\": \"Taylor Brooks\",\n  \"email\": \"taylor@example.com\",\n  \"password\": \"password123\",\n  \"occupation\": \"Product Manager\",\n  \"city\": \"San Francisco\",\n  \"area\": \"Mission District\",\n  \"minBudget\": 1000,\n  \"maxBudget\": 1600\n}"
+        },
+        "url": "{{baseUrl}}/api/auth/register"
+      }
+    },
+    {
+      "name": "Dashboard - Get Summary",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/api/dashboard"
+      }
+    },
+    {
+      "name": "Find - Flatmates",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/api/flatmates?location=San Francisco&minBudget=900&maxBudget=1800"
+      }
+    },
+    {
+      "name": "Find - Express Interest in Flatmate",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": { "mode": "raw", "raw": "{}" },
+        "url": "{{baseUrl}}/api/flatmates/:id/interest"
+      }
+    },
+    {
+      "name": "Find - Rooms",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/api/rooms?location=San Francisco&maxRent=1700"
+      }
+    },
+    {
+      "name": "Post Room - Create Listing",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"title\": \"Bright Room in SoMa Loft\",\n  \"description\": \"Furnished private room with balcony and high-speed Wi-Fi.\",\n  \"location\": { \"city\": \"San Francisco\", \"area\": \"SoMa\", \"address\": \"500 Howard St\" },\n  \"rent\": 1500,\n  \"deposit\": 1500,\n  \"roomType\": \"Private Room\",\n  \"facilities\": [\"Wi-Fi\", \"Furnished\", \"Kitchen\"]\n}"
+        },
+        "url": "{{baseUrl}}/api/rooms"
+      }
+    },
+    {
+      "name": "Profile - Update Profile",
+      "request": {
+        "method": "PUT",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"occupation\": \"Senior Designer\",\n  \"budget\": { \"min\": 1100, \"max\": 1800 }\n}"
+        },
+        "url": "{{baseUrl}}/api/profile"
+      }
+    },
+    {
+      "name": "Profile - Submit Identity Verification",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Authorization", "value": "Bearer {{token}}" },
+          { "key": "Content-Type", "value": "application/json" }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"documentType\": \"Passport\",\n  \"documentNumber\": \"P-123456\"\n}"
+        },
+        "url": "{{baseUrl}}/api/profile/verify"
+      }
+    },
+    {
+      "name": "Admin - Overview & Verifications",
+      "request": {
+        "method": "GET",
+        "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+        "url": "{{baseUrl}}/api/admin/verifications?status=all"
+      }
+    }
+  ]
+}

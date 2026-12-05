@@ -1,0 +1,501 @@
+{
+  "users": [
+    {
+      "_id": "6b12a7bd510b180935f66b4d",
+      "name": "Alex Rivera",
+      "email": "alex@nestmate.dev",
+      "password": "$2a$10$xQofC6QRV/ua8fKre75wbO.NfLqhwb2kOzgTtFF29qxHrsqMCcdzq",
+      "role": "user",
+      "avatar": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=300&q=80",
+      "phone": "+1 (415) 555-0192",
+      "age": 26,
+      "gender": "Male",
+      "occupation": "Product Designer",
+      "bio": "Clean, friendly designer working hybrid in San Francisco. Love weekend coffee runs, cooking pasta, and keeping shared spaces calm.",
+      "location": {
+        "city": "San Francisco",
+        "area": "Mission District",
+        "address": "Valencia St, San Francisco, CA",
+        "lat": 37.7599,
+        "lng": -122.4214
+      },
+      "budget": {
+        "min": 1100,
+        "max": 1700
+      },
+      "lifestyle": {
+        "sleepSchedule": "Early Bird",
+        "cleanliness": "Tidy",
+        "smoking": "Non-smoker",
+        "drinking": "Social",
+        "pets": "Pet Friendly",
+        "foodPreference": "Flexible",
+        "workSchedule": "Hybrid",
+        "guests": "Occasionally"
+      },
+      "lookingForFlatmate": true,
+      "verification": {
+        "status": "verified",
+        "documentType": "Passport",
+        "documentNumber": "P-894210",
+        "documentUrl": "https://images.unsplash.com/photo-1554224155-6726b3ff858f?auto=format&fit=crop&w=500&q=80",
+        "submittedAt": "2026-12-04T11:45:01.760Z",
+        "reviewedAt": "2026-12-04T11:45:01.760Z",
+        "reviewNote": "Verified government passport."
+      },
+      "createdAt": "2026-12-04T11:45:01.760Z",
+      "updatedAt": "2026-12-04T11:48:55.986Z"
+    },
+    {
+      "_id": "6b12a7bd510b180935f66b4e",
+      "name": "Maya Lin",
+      "email": "maya@nestmate.dev",
+      "password": "$2a$10$xQofC6QRV/ua8fKre75wbO.NfLqhwb2kOzgTtFF29qxHrsqMCcdzq",
+      "role": "user",
+      "avatar": "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=300&q=80",
+      "phone": "+1 (415) 555-0148",
+      "age": 25,
+      "gender": "Female",
+      "occupation": "Software Engineer",
+      "bio": "Quiet, organized engineer looking for a sunny apartment near transit. Enjoys bouldering, matcha, and clean kitchens.",
+      "location": {
+        "city": "San Francisco",
+        "area": "Mission District",
+        "address": "18th St, San Francisco, CA",
+        "lat": 37.7615,
+        "lng": -122.4193
+      },
+      "budget": {
+        "min": 1200,
+        "max": 1800
+      },
+      "lifestyle": {
+        "sleepSchedule": "Early Bird",
+        "cleanliness": "Tidy",
+        "smoking": "Non-smoker",
+        "drinking": "Social",
+        "pets": "Pet Friendly",
+        "foodPreference": "Vegetarian",
+        "workSchedule": "Hybrid",
+        "guests": "Occasionally"
+      },
+      "lookingForFlatmate": true,
+      "verification": {
+        "status": "verified",
+        "documentType": "Driver License",
+        "documentNumber": "CA-492011",
+        "documentUrl": "https://images.unsplash.com/photo-1554224155-6726b3ff858f?auto=format&fit=crop&w=500&q=80",
+        "submittedAt": "2026-12-04T11:45:01.760Z",
+        "reviewedAt": "2026-12-04T11:45:01.760Z",
+        "reviewNote": "ID verified."
+      },
+      "createdAt": "2026-12-04T11:45:01.760Z",
+      "updatedAt": "2026-12-04T11:45:01.760Z"
+    },
+    {
+      "_id": "6b12a7bd510b180935f66b4f",
+      "name": "Liam OConnor",
+      "email": "liam@nestmate.dev",
+      "password": "$2a$10$xQofC6QRV/ua8fKre75wbO.NfLqhwb2kOzgTtFF29qxHrsqMCcdzq",
+      "role": "user",
+      "avatar": "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=300&q=80",
+      "phone": "+1 (415) 555-0171",
+      "age": 28,
+      "gender": "Male",
+      "occupation": "Data Analyst",
+      "bio": "Easygoing flatmate who cycles to work and keeps weeknights chill. Big fan of board games and Sunday meal prep.",
+      "location": {
+        "city": "San Francisco",
+        "area": "Hayes Valley",
+        "address": "Octavia St, San Francisco, CA",
+        "lat": 37.7765,
+        "lng": -122.4242
+      },
+      "budget": {
+        "min": 1000,
+        "max": 1550
+      },
+      "lifestyle": {
+        "sleepSchedule": "Flexible",
+        "cleanliness": "Tidy",
+        "smoking": "Non-smoker",
+        "drinking": "Social",
+        "pets": "No Pets",
+        "foodPreference": "Flexible",
+        "workSchedule": "Office",
+        "guests": "Rarely"
+      },
+      "lookingForFlatmate": true,
+      "verification": {
+        "status": "pending",
+        "documentType": "National ID",
+        "documentNumber": "ID-774120",
+        "documentUrl": "https://images.unsplash.com/photo-1589829545856-d10d557cf95f?auto=format&fit=crop&w=500&q=80",
+        "submittedAt": "2026-12-04T11:45:01.760Z",
+        "reviewNote": ""
+      },
+      "createdAt": "2026-12-04T11:45:01.760Z",
+      "updatedAt": "2026-12-04T11:45:01.760Z"
+    },
+    {
+      "_id": "6b12a7bd510b180935f66b50",
+      "name": "Priya Sharma",
+      "email": "priya@nestmate.dev",
+      "password": "$2a$10$xQofC6QRV/ua8fKre75wbO.NfLqhwb2kOzgTtFF29qxHrsqMCcdzq",
+      "role": "user",
+      "avatar": "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=300&q=80",
+      "phone": "+1 (212) 555-0164",
+      "age": 24,
+      "gender": "Female",
+      "occupation": "Grad Student (UX)",
+      "bio": "Design grad student seeking a bright room with respectful flatmates. Non-smoker, neat, and love plants.",
+      "location": {
+        "city": "New York",
+        "area": "Williamsburg",
+        "address": "Bedford Ave, Brooklyn, NY",
+        "lat": 40.7178,
+        "lng": -73.9574
+      },
+      "budget": {
+        "min": 950,
+        "max": 1450
+      },
+      "lifestyle": {
+        "sleepSchedule": "Early Bird",
+        "cleanliness": "Neat Freak",
+        "smoking": "Non-smoker",
+        "drinking": "Never",
+        "pets": "Pet Friendly",
+        "foodPreference": "Vegetarian",
+        "workSchedule": "Student",
+        "guests": "Rarely"
+      },
+      "lookingForFlatmate": true,
+      "verification": {
+        "status": "pending",
+        "documentType": "Passport",
+        "documentNumber": "P-331984",
+        "documentUrl": "https://images.unsplash.com/photo-1589829545856-d10d557cf95f?auto=format&fit=crop&w=500&q=80",
+        "submittedAt": "2026-12-04T11:45:01.760Z",
+        "reviewNote": ""
+      },
+      "createdAt": "2026-12-04T11:45:01.760Z",
+      "updatedAt": "2026-12-04T11:45:01.760Z"
+    },
+    {
+      "_id": "6b12a7bd510b180935f66b51",
+      "name": "Noah Bennett",
+      "email": "noah@nestmate.dev",
+      "password": "$2a$10$xQofC6QRV/ua8fKre75wbO.NfLqhwb2kOzgTtFF29qxHrsqMCcdzq",
+      "role": "user",
+      "avatar": "https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=300&q=80",
+      "phone": "+1 (512) 555-0133",
+      "age": 29,
+      "gender": "Male",
+      "occupation": "Music Producer",
+      "bio": "Work mostly with headphones on. Night owl who respects quiet hours and keeps common areas clean.",
+      "location": {
+        "city": "Austin",
+        "area": "East Austin",
+        "address": "E Cesar Chavez St, Austin, TX",
+        "lat": 30.2588,
+        "lng": -97.7289
+      },
+      "budget": {
+        "min": 800,
+        "max": 1300
+      },
+      "lifestyle": {
+        "sleepSchedule": "Night Owl",
+        "cleanliness": "Relaxed",
+        "smoking": "Occasional",
+        "drinking": "Social",
+        "pets": "Has Pets",
+        "foodPreference": "Non-Veg",
+        "workSchedule": "WFH",
+        "guests": "Often"
+      },
+      "lookingForFlatmate": true,
+      "verification": {
+        "status": "unverified",
+        "documentType": "",
+        "documentNumber": "",
+        "documentUrl": "",
+        "reviewNote": ""
+      },
+      "createdAt": "2026-12-04T11:45:01.760Z",
+      "updatedAt": "2026-12-04T11:45:01.760Z"
+    },
+    {
+      "_id": "6b12a7bd510b180935f66b52",
+      "name": "Sofia Alvarez",
+      "email": "sofia@nestmate.dev",
+      "password": "$2a$10$xQofC6QRV/ua8fKre75wbO.NfLqhwb2kOzgTtFF29qxHrsqMCcdzq",
+      "role": "user",
+      "avatar": "https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=300&q=80",
+      "phone": "+1 (415) 555-0188",
+      "age": 27,
+      "gender": "Female",
+      "occupation": "Marketing Lead",
+      "bio": "Warm, social professional looking for a 2BHK share in SF. Love hosting occasional dinner nights and morning jogs.",
+      "location": {
+        "city": "San Francisco",
+        "area": "Noe Valley",
+        "address": "24th St, San Francisco, CA",
+        "lat": 37.7516,
+        "lng": -122.4316
+      },
+      "budget": {
+        "min": 1300,
+        "max": 1900
+      },
+      "lifestyle": {
+        "sleepSchedule": "Early Bird",
+        "cleanliness": "Tidy",
+        "smoking": "Non-smoker",
+        "drinking": "Social",
+        "pets": "Pet Friendly",
+        "foodPreference": "Flexible",
+        "workSchedule": "Hybrid",
+        "guests": "Occasionally"
+      },
+      "lookingForFlatmate": true,
+      "verification": {
+        "status": "verified",
+        "documentType": "Driver License",
+        "documentNumber": "CA-889212",
+        "documentUrl": "https://images.unsplash.com/photo-1554224155-6726b3ff858f?auto=format&fit=crop&w=500&q=80",
+        "submittedAt": "2026-12-04T11:45:01.760Z",
+        "reviewedAt": "2026-12-04T11:45:01.760Z",
+        "reviewNote": "Verified license."
+      },
+      "createdAt": "2026-12-04T11:45:01.760Z",
+      "updatedAt": "2026-12-04T11:45:01.760Z"
+    },
+    {
+      "_id": "6b12a7bd510b180935f66b53",
+      "name": "Jordan Vance (Admin)",
+      "email": "admin@nestmate.dev",
+      "password": "$2a$10$mnSVncv8xRuNbDl0tRgc7.ob5Jd0CTBsFEISk79QKSIjlBB0HD/GC",
+      "role": "admin",
+      "avatar": "https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&w=300&q=80",
+      "phone": "+1 (415) 555-0100",
+      "age": 32,
+      "gender": "Prefer not to say",
+      "occupation": "Trust & Safety Lead",
+      "bio": "Platform administrator overseeing identity verifications and listing quality.",
+      "location": {
+        "city": "San Francisco",
+        "area": "SoMa",
+        "address": "Howard St, San Francisco, CA",
+        "lat": 37.7819,
+        "lng": -122.3982
+      },
+      "budget": {
+        "min": 1200,
+        "max": 2000
+      },
+      "lifestyle": {
+        "sleepSchedule": "Early Bird",
+        "cleanliness": "Neat Freak",
+        "smoking": "Non-smoker",
+        "drinking": "Social",
+        "pets": "No Pets",
+        "foodPreference": "Flexible",
+        "workSchedule": "Hybrid",
+        "guests": "Rarely"
+      },
+      "lookingForFlatmate": false,
+      "verification": {
+        "status": "verified",
+        "documentType": "Passport",
+        "documentNumber": "ADM-001",
+        "documentUrl": "",
+        "submittedAt": "2026-12-04T11:45:01.760Z",
+        "reviewedAt": "2026-12-04T11:45:01.760Z",
+        "reviewNote": "Internal admin."
+      },
+      "createdAt": "2026-12-04T11:45:01.760Z",
+      "updatedAt": "2026-12-04T11:45:01.760Z"
+    }
+  ],
+  "rooms": [
+    {
+      "_id": "6b12a7bd510b180935f66b54",
+      "owner": "6b12a7bd510b180935f66b4e",
+      "title": "Sunlit Private Room in Mission Loft",
+      "description": "Bright queen bedroom with floor-to-ceiling windows, shared chef kitchen, high-speed fiber Wi-Fi, and in-unit laundry. 4 minutes walk to BART.",
+      "location": {
+        "city": "San Francisco",
+        "area": "Mission District",
+        "address": "742 Valencia St, San Francisco, CA",
+        "lat": 37.7611,
+        "lng": -122.4217
+      },
+      "rent": 1450,
+      "deposit": 1450,
+      "roomType": "Private Room",
+      "facilities": [
+        "Wi-Fi",
+        "Furnished",
+        "Washing Machine",
+        "Kitchen",
+        "Balcony",
+        "Security"
+      ],
+      "photos": [
+        "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=900&q=80",
+        "https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?auto=format&fit=crop&w=900&q=80"
+      ],
+      "availableFrom": "2026-12-15",
+      "isAvailable": true,
+      "status": "active",
+      "createdAt": "2026-12-04T11:45:01.760Z",
+      "updatedAt": "2026-12-04T11:45:01.760Z"
+    },
+    {
+      "_id": "6b12a7bd510b180935f66b55",
+      "owner": "6b12a7bd510b180935f66b52",
+      "title": "Cozy Master Suite with Attached Bath",
+      "description": "Spacious master bedroom in a quiet tree-lined Victorian flat in Noe Valley. Includes private bathroom, workspace desk, and sunlit living room.",
+      "location": {
+        "city": "San Francisco",
+        "area": "Noe Valley",
+        "address": "3810 24th St, San Francisco, CA",
+        "lat": 37.7515,
+        "lng": -122.4283
+      },
+      "rent": 1650,
+      "deposit": 1650,
+      "roomType": "Private Room",
+      "facilities": [
+        "Wi-Fi",
+        "Attached Bath",
+        "Furnished",
+        "Kitchen",
+        "AC",
+        "Parking"
+      ],
+      "photos": [
+        "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?auto=format&fit=crop&w=900&q=80",
+        "https://images.unsplash.com/photo-1484154218962-a197022b5858?auto=format&fit=crop&w=900&q=80"
+      ],
+      "availableFrom": "2027-01-01",
+      "isAvailable": true,
+      "status": "active",
+      "createdAt": "2026-12-04T11:45:01.760Z",
+      "updatedAt": "2026-12-04T11:45:01.760Z"
+    },
+    {
+      "_id": "6b12a7bd510b180935f66b56",
+      "owner": "6b12a7bd510b180935f66b4f",
+      "title": "Modern Hayes Valley Shared Studio",
+      "description": "Stylish loft near Patricia Green with exposed brick, dual workstations, smart TV, and secure bike storage.",
+      "location": {
+        "city": "San Francisco",
+        "area": "Hayes Valley",
+        "address": "420 Octavia St, San Francisco, CA",
+        "lat": 37.7764,
+        "lng": -122.4245
+      },
+      "rent": 1250,
+      "deposit": 1000,
+      "roomType": "Shared Room",
+      "facilities": [
+        "Wi-Fi",
+        "Furnished",
+        "Kitchen",
+        "Security",
+        "Power Backup"
+      ],
+      "photos": [
+        "https://images.unsplash.com/photo-1493809842364-78817add7ffb?auto=format&fit=crop&w=900&q=80",
+        "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?auto=format&fit=crop&w=900&q=80"
+      ],
+      "availableFrom": "2026-12-20",
+      "isAvailable": true,
+      "status": "active",
+      "createdAt": "2026-12-04T11:45:01.760Z",
+      "updatedAt": "2026-12-04T11:45:01.760Z"
+    },
+    {
+      "_id": "6b12a7bd510b180935f66b57",
+      "owner": "6b12a7bd510b180935f66b50",
+      "title": "Minimalist Williamsburg 2BHK Room",
+      "description": "Quiet private bedroom overlooking a courtyard garden. Close to Bedford L train, cafes, and grocery stores.",
+      "location": {
+        "city": "New York",
+        "area": "Williamsburg",
+        "address": "198 Bedford Ave, Brooklyn, NY",
+        "lat": 40.7176,
+        "lng": -73.9571
+      },
+      "rent": 1380,
+      "deposit": 1380,
+      "roomType": "Private Room",
+      "facilities": [
+        "Wi-Fi",
+        "AC",
+        "Washing Machine",
+        "Kitchen",
+        "Furnished"
+      ],
+      "photos": [
+        "https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=900&q=80",
+        "https://images.unsplash.com/photo-1540518614846-7eded433c457?auto=format&fit=crop&w=900&q=80"
+      ],
+      "availableFrom": "2027-01-05",
+      "isAvailable": true,
+      "status": "active",
+      "createdAt": "2026-12-04T11:45:01.760Z",
+      "updatedAt": "2026-12-04T11:45:01.760Z"
+    },
+    {
+      "_id": "6b12a7bd510b180935f66b58",
+      "owner": "6b12a7bd510b180935f66b51",
+      "title": "East Austin Creative Garden Studio",
+      "description": "Independent bright studio space with private patio, kitchenette, AC, and off-street parking.",
+      "location": {
+        "city": "Austin",
+        "area": "East Austin",
+        "address": "2104 E Cesar Chavez St, Austin, TX",
+        "lat": 30.2555,
+        "lng": -97.7218
+      },
+      "rent": 1150,
+      "deposit": 900,
+      "roomType": "Studio",
+      "facilities": [
+        "Wi-Fi",
+        "AC",
+        "Parking",
+        "Balcony",
+        "Attached Bath"
+      ],
+      "photos": [
+        "https://images.unsplash.com/photo-1536376072261-38c75010e6c9?auto=format&fit=crop&w=900&q=80",
+        "https://images.unsplash.com/photo-1505691938895-1758d7feb511?auto=format&fit=crop&w=900&q=80"
+      ],
+      "availableFrom": "2026-12-10",
+      "isAvailable": true,
+      "status": "active",
+      "createdAt": "2026-12-04T11:45:01.760Z",
+      "updatedAt": "2026-12-04T11:45:01.760Z"
+    }
+  ],
+  "matches": [
+    {
+      "_id": "6b12a7bd510b180935f66b59",
+      "fromUser": "6b12a7bd510b180935f66b4e",
+      "toUser": "6b12a7bd510b180935f66b4d",
+      "targetRoom": null,
+      "type": "flatmate",
+      "status": "interested",
+      "compatibilityScore": 93,
+      "message": "Hey Alex! Our schedules and Mission District preference align closely. Would love to connect!",
+      "createdAt": "2026-12-04T11:45:01.760Z",
+      "updatedAt": "2026-12-04T11:45:01.760Z"
+    }
+  ],
+  "payments": []
+}
