@@ -1,22 +1,49 @@
 'use client';
 
-import { useEffect } from 'react';
-import { useRouter } from 'next/navigation';
-import { useAuth } from '@/context/AuthContext';
+import Link from 'next/link';
+import { FormEvent, useState } from 'react';
+import { ArrowRight, BadgeCheck, BedDouble, Building2, HeartHandshake, Home, MapPin, Search, ShieldCheck, SlidersHorizontal, Users } from 'lucide-react';
+
+const roomPhoto = 'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=1400&q=85';
+const peoplePhoto = 'https://images.unsplash.com/photo-1529156069898-49953e39b3ac?auto=format&fit=crop&w=900&q=85';
 
 export default function HomePage() {
-  const { user, loading } = useAuth();
-  const router = useRouter();
-
-  useEffect(() => {
-    if (!loading) {
-      router.replace(user ? '/dashboard' : '/login');
-    }
-  }, [loading, user, router]);
+  const [location, setLocation] = useState('');
+  const [budget, setBudget] = useState('');
+  const startSearch = (event: FormEvent) => {
+    event.preventDefault();
+    const query = new URLSearchParams({ tab: 'room' });
+    if (location) query.set('location', location);
+    if (budget) query.set('maxRent', budget);
+    window.location.href = `/find?${query}`;
+  };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-[#f8f7f4]">
-      <div className="h-9 w-9 animate-spin rounded-full border-4 border-brand-200 border-t-brand-600" />
-    </div>
+    <main className="min-h-screen overflow-hidden bg-[#fbfcfa] text-slate-900">
+      <nav className="mx-auto flex h-20 max-w-7xl items-center justify-between px-5 sm:px-8">
+        <Link href="/" className="flex items-center gap-2.5" aria-label="NestMate home"><span className="flex h-10 w-10 items-center justify-center rounded-xl bg-teal-700 text-white shadow-lg shadow-teal-900/15"><Home className="h-5 w-5" /></span><span className="text-xl font-bold tracking-tight">NestMate</span></Link>
+        <div className="hidden items-center gap-7 text-sm font-medium text-slate-600 md:flex"><Link href="/" className="hover:text-teal-800">Home</Link><Link href="/find?tab=flatmate" className="hover:text-teal-800">Find Flatmates</Link><Link href="/find?tab=room" className="hover:text-teal-800">Find Rooms</Link><a href="#how-it-works" className="hover:text-teal-800">How It Works</a><Link href="/login" className="hover:text-teal-800">Login</Link></div>
+        <Link href="/register" className="rounded-xl bg-teal-700 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-teal-800">Get Started</Link>
+      </nav>
+
+      <section className="relative isolate mx-auto max-w-7xl px-5 pb-20 pt-10 sm:px-8 sm:pb-28 sm:pt-16"><div className="absolute right-[-9rem] top-8 -z-10 h-96 w-96 rounded-full bg-teal-100/70 blur-3xl" /><div className="grid items-center gap-12 lg:grid-cols-[1.02fr_.98fr]"><div className="max-w-2xl"><p className="mb-5 inline-flex items-center gap-2 rounded-full border border-teal-100 bg-teal-50 px-3 py-1.5 text-xs font-bold uppercase tracking-[.12em] text-teal-800"><HeartHandshake className="h-3.5 w-3.5" /> Better shared living starts here</p><h1 className="text-5xl font-bold leading-[1.05] tracking-tight text-slate-950 sm:text-6xl">Find your space.<br /><span className="text-teal-700">Find your people.</span></h1><p className="mt-6 max-w-xl text-lg leading-8 text-slate-600">Discover compatible flatmates and rooms that match your budget, lifestyle and preferred location.</p><div className="mt-8 flex flex-wrap gap-3"><Link href="/find?tab=flatmate" className="inline-flex items-center gap-2 rounded-xl bg-teal-700 px-5 py-3.5 text-sm font-semibold text-white shadow-lg shadow-teal-900/15 transition hover:bg-teal-800"><Users className="h-4 w-4" /> Find a Flatmate <ArrowRight className="h-4 w-4" /></Link><Link href="/find?tab=room" className="inline-flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-5 py-3.5 text-sm font-semibold text-slate-700 transition hover:border-teal-200 hover:bg-teal-50"><BedDouble className="h-4 w-4" /> Find a Room</Link></div><form onSubmit={startSearch} className="mt-9 grid max-w-2xl gap-2 rounded-2xl border border-slate-200 bg-white p-2 shadow-xl shadow-slate-900/5 sm:grid-cols-[1.2fr_1fr_auto]"><label className="flex items-center gap-2 rounded-xl px-3 py-2.5 text-sm text-slate-500"><MapPin className="h-4 w-4 text-teal-700" /><input value={location} onChange={(e) => setLocation(e.target.value)} placeholder="Location" className="min-w-0 w-full bg-transparent outline-none placeholder:text-slate-400" /></label><label className="flex items-center gap-2 rounded-xl border-y border-slate-100 px-3 py-2.5 text-sm text-slate-500 sm:border-x sm:border-y-0"><span className="font-semibold text-teal-700">$</span><input value={budget} onChange={(e) => setBudget(e.target.value)} inputMode="numeric" placeholder="Monthly budget" className="min-w-0 w-full bg-transparent outline-none placeholder:text-slate-400" /></label><button className="inline-flex items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 py-3 text-sm font-semibold text-white transition hover:bg-teal-800"><Search className="h-4 w-4" /> Search</button></form></div><div className="relative mx-auto w-full max-w-lg lg:max-w-none"><div className="absolute -left-6 -top-6 h-36 w-36 rounded-3xl bg-amber-100" /><img src={roomPhoto} alt="Bright, modern shared apartment" className="relative h-[430px] w-full rounded-[2rem] object-cover shadow-2xl shadow-slate-900/20 sm:h-[510px]" /><div className="absolute bottom-5 left-5 rounded-2xl bg-white/95 p-4 shadow-lg backdrop-blur"><div className="flex items-center gap-3"><span className="flex h-10 w-10 items-center justify-center rounded-xl bg-teal-100 text-teal-800"><BadgeCheck className="h-5 w-5" /></span><div><p className="text-sm font-bold">Made for a better match</p><p className="text-xs text-slate-500">Home feels better together.</p></div></div></div></div></div></section>
+
+      <section className="border-y border-slate-100 bg-white py-20 sm:py-24"><div className="mx-auto max-w-7xl px-5 sm:px-8"><div className="max-w-xl"><p className="text-sm font-bold uppercase tracking-[.15em] text-teal-700">Explore your next move</p><h2 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">What are you looking for?</h2></div><div className="mt-10 grid gap-6 md:grid-cols-2"><ChoiceCard href="/find?tab=room" title="Find a Room" description="Discover available rooms based on your location and budget." label="Browse rooms" icon={<Building2 className="h-6 w-6" />} photo={roomPhoto} tint="bg-[#f3f8f6]" /><ChoiceCard href="/find?tab=flatmate" title="Find a Flatmate" description="Connect with people who match your lifestyle and preferences." label="Meet your match" icon={<Users className="h-6 w-6" />} photo={peoplePhoto} tint="bg-[#fdf9f1]" /></div></div></section>
+
+      <section id="how-it-works" className="mx-auto max-w-7xl px-5 py-20 sm:px-8 sm:py-24"><div className="text-center"><p className="text-sm font-bold uppercase tracking-[.15em] text-teal-700">Simple by design</p><h2 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">How it works</h2><p className="mt-3 text-slate-600">A few details are all you need to get started.</p></div><div className="mt-12 grid gap-8 md:grid-cols-3">{[['01', 'Create your profile', 'Add your budget, location and lifestyle preferences.'], ['02', 'Discover matches', 'Explore rooms and compatible flatmates.'], ['03', 'Connect', 'Express interest and connect with potential flatmates.']].map(([number, title, text]) => <div key={number} className="rounded-3xl bg-white p-7 ring-1 ring-slate-200"><span className="text-sm font-bold text-teal-700">{number}</span><h3 className="mt-8 text-xl font-bold">{title}</h3><p className="mt-3 leading-7 text-slate-600">{text}</p></div>)}</div></section>
+
+      <section className="bg-teal-950 py-20 text-white sm:py-24"><div className="mx-auto max-w-7xl px-5 sm:px-8"><div className="grid gap-12 lg:grid-cols-[.85fr_1.15fr]"><div><p className="text-sm font-bold uppercase tracking-[.15em] text-teal-300">Why NestMate</p><h2 className="mt-3 text-3xl font-bold tracking-tight sm:text-4xl">A more considered way to share a home.</h2></div><div className="grid gap-x-10 gap-y-8 sm:grid-cols-2"><Feature icon={<SlidersHorizontal className="h-5 w-5 text-teal-300" />} title="Lifestyle Matching" text="Find people with compatible habits and preferences." /><Feature icon={<Search className="h-5 w-5 text-teal-300" />} title="Budget-Based Discovery" text="Search within your preferred rent range." /><Feature icon={<ShieldCheck className="h-5 w-5 text-teal-300" />} title="Verified Profiles" text="Identify users who have completed verification." /><Feature icon={<MapPin className="h-5 w-5 text-teal-300" />} title="Location Preferences" text="Find rooms and flatmates in your preferred area." /></div></div></div></section>
+
+      <section className="mx-auto max-w-7xl px-5 py-20 sm:px-8 sm:py-24"><div className="rounded-[2rem] bg-[#e8f3ef] px-6 py-14 text-center sm:px-12"><h2 className="text-3xl font-bold tracking-tight text-slate-950 sm:text-4xl">Your next home starts here.</h2><p className="mx-auto mt-4 max-w-xl leading-7 text-slate-600">Find a room, discover a compatible flatmate and make your next move easier.</p><Link href="/register" className="mt-8 inline-flex items-center gap-2 rounded-xl bg-teal-700 px-5 py-3.5 text-sm font-semibold text-white transition hover:bg-teal-800">Get Started <ArrowRight className="h-4 w-4" /></Link><p className="mt-5 text-xs text-slate-500">Verification can be completed later from your profile.</p></div></section>
+      <footer className="border-t border-slate-200 bg-white"><div className="mx-auto flex max-w-7xl flex-col gap-5 px-5 py-8 text-sm text-slate-500 sm:flex-row sm:items-center sm:justify-between sm:px-8"><p className="font-semibold text-slate-700">© 2026 NestMate</p><div className="flex flex-wrap gap-x-5 gap-y-2"><a href="#" className="hover:text-teal-800">About Us</a><a href="#" className="hover:text-teal-800">Contact</a><a href="#" className="hover:text-teal-800">Privacy Policy</a><a href="#" className="hover:text-teal-800">Terms &amp; Conditions</a><a href="#" className="hover:text-teal-800">Safety &amp; Verification</a><Link href="/login" className="hover:text-teal-800">Login / Sign Up</Link></div></div></footer>
+    </main>
   );
+}
+
+function ChoiceCard({ href, title, description, label, icon, photo, tint }: { href: string; title: string; description: string; label: string; icon: React.ReactNode; photo: string; tint: string }) {
+  return <Link href={href} className={`group overflow-hidden rounded-3xl border border-slate-200 p-6 transition hover:-translate-y-1 hover:shadow-xl sm:p-8 ${tint}`}><div className="flex items-start justify-between gap-5"><div><span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-teal-700 text-white">{icon}</span><h3 className="mt-7 text-2xl font-bold">{title}</h3><p className="mt-2 max-w-sm leading-7 text-slate-600">{description}</p><span className="mt-6 inline-flex items-center gap-2 text-sm font-bold text-teal-800">{label} <ArrowRight className="h-4 w-4 transition group-hover:translate-x-1" /></span></div><img src={photo} alt="" className="hidden h-36 w-28 rounded-2xl object-cover sm:block" /></div></Link>;
+}
+
+function Feature({ icon, title, text }: { icon: React.ReactNode; title: string; text: string }) {
+  return <div>{icon}<h3 className="mt-3 font-bold">{title}</h3><p className="mt-2 text-sm leading-6 text-teal-100/75">{text}</p></div>;
 }
