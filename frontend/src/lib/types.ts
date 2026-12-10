@@ -4,11 +4,7 @@ export interface LifestylePreferences {
   sleepSchedule: 'Early Bird' | 'Night Owl' | 'Flexible';
   cleanliness: 'Neat Freak' | 'Tidy' | 'Relaxed';
   smoking: 'Non-smoker' | 'Occasional' | 'Smoker';
-  drinking: 'Never' | 'Social' | 'Regular';
   pets: 'No Pets' | 'Pet Friendly' | 'Has Pets';
-  foodPreference: 'Vegetarian' | 'Vegan' | 'Non-Veg' | 'Flexible';
-  workSchedule: 'WFH' | 'Hybrid' | 'Office' | 'Student';
-  guests: 'Rarely' | 'Occasionally' | 'Often';
 }
 
 export interface LocationInfo {
@@ -26,9 +22,6 @@ export interface User {
   role: 'user' | 'admin';
   avatar?: string;
   phone?: string;
-  age?: number;
-  gender?: string;
-  occupation?: string;
   bio?: string;
   location?: LocationInfo;
   budget?: { min: number; max: number };
@@ -37,7 +30,6 @@ export interface User {
   verification?: {
     status: VerificationStatus;
     documentType?: string;
-    documentNumber?: string;
     documentUrl?: string;
     submittedAt?: string;
     reviewedAt?: string;
@@ -65,7 +57,6 @@ export interface RoomListing {
     name: string;
     email: string;
     avatar?: string;
-    occupation?: string;
     phone?: string;
     verification?: { status: VerificationStatus };
     location?: LocationInfo;

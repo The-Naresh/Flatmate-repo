@@ -34,7 +34,7 @@
         "header": [{ "key": "Content-Type", "value": "application/json" }],
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"name\": \"Taylor Brooks\",\n  \"email\": \"taylor@example.com\",\n  \"password\": \"password123\",\n  \"occupation\": \"Product Manager\",\n  \"city\": \"San Francisco\",\n  \"area\": \"Mission District\",\n  \"minBudget\": 1000,\n  \"maxBudget\": 1600\n}"
+          "raw": "{\n  \"name\": \"Taylor Brooks\",\n  \"email\": \"taylor@example.com\",\n  \"password\": \"password123\",\n  \"city\": \"San Francisco\",\n  \"minBudget\": 1000,\n  \"maxBudget\": 1600\n}"
         },
         "url": "{{baseUrl}}/api/auth/register"
       }
@@ -100,7 +100,7 @@
         ],
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"occupation\": \"Senior Designer\",\n  \"budget\": { \"min\": 1100, \"max\": 1800 }\n}"
+          "raw": "{\n  \"phone\": \"+1 (415) 555-0199\",\n  \"location\": { \"city\": \"San Francisco\", \"area\": \"Mission District\" },\n  \"budget\": { \"min\": 1100, \"max\": 1800 }\n}"
         },
         "url": "{{baseUrl}}/api/profile"
       }
@@ -115,7 +115,7 @@
         ],
         "body": {
           "mode": "raw",
-          "raw": "{\n  \"documentType\": \"Passport\",\n  \"documentNumber\": \"P-123456\"\n}"
+          "raw": "{\n  \"documentType\": \"Passport\",\n  \"documentUrl\": \"https://example.com/id-photo.jpg\"\n}"
         },
         "url": "{{baseUrl}}/api/profile/verify"
       }

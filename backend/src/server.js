@@ -2,6 +2,7 @@ require('dotenv').config();
 const path = require('path');
 const express = require('express');
 const cors = require('cors');
+const mongoose = require('mongoose');
 const { connectDB, getDbMode } = require('./config/db');
 
 const authRoutes = require('./routes/auth');
@@ -98,9 +99,12 @@ app.get('/', (_req, res) => {
 });
 
 app.get('/api/health', (_req, res) => {
-  res.json({
-    status: 'ok',
-    dbMode: getDbMode(),
+  const mode = getDbMode();
+  const dbConnected = mode === 'mongoose' ? mongoose.connection.readyState === 1 : true;
+  res.status(dbConnected ? 200 : 503).json({
+    status: dbConnected ? 'ok' : 'degraded',
+    dbMode: mode,
+    dbConnected,
     timestamp: new Date().toISOString(),
   });
 });

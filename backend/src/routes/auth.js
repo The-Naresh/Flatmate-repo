@@ -16,7 +16,7 @@ function signToken(user) {
 
 router.post('/register', async (req, res) => {
   try {
-    const { name, email, password, occupation, city, area, minBudget, maxBudget } = req.body;
+    const { name, email, password, city, minBudget, maxBudget } = req.body;
     if (!name || !email || !password) {
       return res.status(400).json({ message: 'Name, email, and password are required.' });
     }
@@ -29,16 +29,18 @@ router.post('/register', async (req, res) => {
       return res.status(409).json({ message: 'An account with this email already exists.' });
     }
 
+    const parsedMin = minBudget !== undefined && minBudget !== '' ? Math.max(0, Number(minBudget)) : 500;
+    const parsedMax = maxBudget !== undefined && maxBudget !== '' ? Math.max(parsedMin, Number(maxBudget)) : Math.max(1500, parsedMin);
+
     const created = await store.users.create({
       name: String(name).trim(),
       email,
       password,
       role: 'user',
-      occupation: occupation || '',
-      location: { city: city || '', area: area || '' },
+      location: { city: city ? String(city).trim() : '', area: '' },
       budget: {
-        min: Number(minBudget) || 600,
-        max: Number(maxBudget) || 1500,
+        min: Number.isFinite(parsedMin) ? parsedMin : 500,
+        max: Number.isFinite(parsedMax) ? parsedMax : 1500,
       },
     });
 

@@ -268,7 +268,9 @@ export default function DashboardPage() {
                         />
                         <div>
                           <h4 className="text-sm font-semibold text-slate-900">{person.name}</h4>
-                          <p className="text-xs text-slate-500">{person.occupation || 'Member'}</p>
+                          <p className="text-xs text-slate-500">
+                            {person.location?.city || 'Looking for flatmate'}
+                          </p>
                         </div>
                       </div>
                       <span className="rounded-full bg-brand-50 border border-brand-200 px-2.5 py-0.5 text-xs font-bold text-brand-700">

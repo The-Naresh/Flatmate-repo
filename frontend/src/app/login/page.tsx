@@ -110,32 +110,34 @@ export default function LoginPage() {
             </button>
           </form>
 
-          <div className="mt-6 pt-5 border-t border-slate-100">
-            <p className="text-xs font-semibold uppercase tracking-wider text-slate-400 flex items-center gap-1.5 mb-2.5">
-              <Sparkles className="h-3.5 w-3.5 text-brand-500" />
-              Quick Demo Access
-            </p>
-            <div className="grid grid-cols-2 gap-2.5">
-              <button
-                type="button"
-                disabled={submitting}
-                onClick={() => quickLogin('alex@nestmate.dev', 'password123')}
-                className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-left hover:bg-slate-100 transition"
-              >
-                <span className="block text-xs font-semibold text-slate-800">Demo User</span>
-                <span className="block text-[11px] text-slate-500 truncate">alex@nestmate.dev</span>
-              </button>
-              <button
-                type="button"
-                disabled={submitting}
-                onClick={() => quickLogin('admin@nestmate.dev', 'admin123')}
-                className="rounded-xl border border-purple-200 bg-purple-50/70 px-3 py-2 text-left hover:bg-purple-100/70 transition"
-              >
-                <span className="block text-xs font-semibold text-purple-900">Admin Panel</span>
-                <span className="block text-[11px] text-purple-600 truncate">admin@nestmate.dev</span>
-              </button>
+          {process.env.NEXT_PUBLIC_ENABLE_DEMO_LOGIN === 'true' && (
+            <div className="mt-6 pt-5 border-t border-slate-100">
+              <p className="text-xs font-semibold uppercase tracking-wider text-slate-400 flex items-center gap-1.5 mb-2.5">
+                <Sparkles className="h-3.5 w-3.5 text-brand-500" />
+                Quick Demo Access
+              </p>
+              <div className="grid grid-cols-2 gap-2.5">
+                <button
+                  type="button"
+                  disabled={submitting}
+                  onClick={() => quickLogin('alex@nestmate.dev', 'password123')}
+                  className="rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-left hover:bg-slate-100 transition"
+                >
+                  <span className="block text-xs font-semibold text-slate-800">Demo User</span>
+                  <span className="block text-[11px] text-slate-500 truncate">alex@nestmate.dev</span>
+                </button>
+                <button
+                  type="button"
+                  disabled={submitting}
+                  onClick={() => quickLogin('admin@nestmate.dev', 'admin123')}
+                  className="rounded-xl border border-purple-200 bg-purple-50/70 px-3 py-2 text-left hover:bg-purple-100/70 transition"
+                >
+                  <span className="block text-xs font-semibold text-purple-900">Admin Panel</span>
+                  <span className="block text-[11px] text-purple-600 truncate">admin@nestmate.dev</span>
+                </button>
+              </div>
             </div>
-          </div>
+          )}
 
           <p className="mt-6 text-center text-sm text-slate-600">
             New to NestMate?{' '}

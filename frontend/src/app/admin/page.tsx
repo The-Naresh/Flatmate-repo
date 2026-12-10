@@ -210,10 +210,6 @@ export default function AdminPanelPage() {
                         <span>
                           <strong>Doc Type:</strong> {reqUser.verification?.documentType || 'N/A'}
                         </span>
-                        <span>
-                          <strong>Doc Number:</strong>{' '}
-                          {reqUser.verification?.documentNumber || 'N/A'}
-                        </span>
                         {reqUser.verification?.documentUrl && (
                           <a
                             href={reqUser.verification.documentUrl}

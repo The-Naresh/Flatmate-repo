@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Home, User, Mail, Lock, Briefcase, MapPin, DollarSign, ArrowRight } from 'lucide-react';
+import { Home, User, Mail, Lock, MapPin, DollarSign, ArrowRight } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 
 export default function RegisterPage() {
@@ -13,11 +13,9 @@ export default function RegisterPage() {
     name: '',
     email: '',
     password: '',
-    occupation: '',
     city: '',
-    area: '',
-    minBudget: '800',
-    maxBudget: '1600',
+    minBudget: '600',
+    maxBudget: '1500',
   });
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -37,9 +35,7 @@ export default function RegisterPage() {
         name: form.name,
         email: form.email,
         password: form.password,
-        occupation: form.occupation,
         city: form.city,
-        area: form.area,
         minBudget: Number(form.minBudget),
         maxBudget: Number(form.maxBudget),
       });
@@ -60,7 +56,7 @@ export default function RegisterPage() {
           Create your NestMate account
         </h1>
         <p className="mt-1.5 text-sm text-slate-600">
-          Set your basics and open directly to your flatmate & room dashboard.
+          Enter your essentials to get started. Add phone, bio & lifestyle anytime in your profile.
         </p>
       </div>
 
@@ -73,34 +69,18 @@ export default function RegisterPage() {
           )}
 
           <form onSubmit={handleSubmit} className="space-y-4">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1">Full name *</label>
-                <div className="relative">
-                  <User className="absolute left-3 top-3 h-4 w-4 text-slate-400" />
-                  <input
-                    type="text"
-                    required
-                    value={form.name}
-                    onChange={(e) => setForm({ ...form, name: e.target.value })}
-                    placeholder="Alex Rivera"
-                    className="w-full rounded-xl border border-slate-200 pl-9 pr-3 py-2.5 text-sm focus:border-brand-500 focus:outline-none"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1">Occupation</label>
-                <div className="relative">
-                  <Briefcase className="absolute left-3 top-3 h-4 w-4 text-slate-400" />
-                  <input
-                    type="text"
-                    value={form.occupation}
-                    onChange={(e) => setForm({ ...form, occupation: e.target.value })}
-                    placeholder="Software Engineer"
-                    className="w-full rounded-xl border border-slate-200 pl-9 pr-3 py-2.5 text-sm focus:border-brand-500 focus:outline-none"
-                  />
-                </div>
+            <div>
+              <label className="block text-sm font-medium text-slate-700 mb-1">Full name *</label>
+              <div className="relative">
+                <User className="absolute left-3 top-3 h-4 w-4 text-slate-400" />
+                <input
+                  type="text"
+                  required
+                  value={form.name}
+                  onChange={(e) => setForm({ ...form, name: e.target.value })}
+                  placeholder="Alex Rivera"
+                  className="w-full rounded-xl border border-slate-200 pl-9 pr-3 py-2.5 text-sm focus:border-brand-500 focus:outline-none"
+                />
               </div>
             </div>
 
@@ -135,29 +115,16 @@ export default function RegisterPage() {
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1">Preferred City</label>
-                <div className="relative">
-                  <MapPin className="absolute left-3 top-3 h-4 w-4 text-slate-400" />
-                  <input
-                    type="text"
-                    value={form.city}
-                    onChange={(e) => setForm({ ...form, city: e.target.value })}
-                    placeholder="San Francisco"
-                    className="w-full rounded-xl border border-slate-200 pl-9 pr-3 py-2.5 text-sm focus:border-brand-500 focus:outline-none"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1">Neighborhood</label>
+            <div>
+              <label className="block text-sm font-medium text-slate-700 mb-1">Preferred City</label>
+              <div className="relative">
+                <MapPin className="absolute left-3 top-3 h-4 w-4 text-slate-400" />
                 <input
                   type="text"
-                  value={form.area}
-                  onChange={(e) => setForm({ ...form, area: e.target.value })}
-                  placeholder="Mission District"
-                  className="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm focus:border-brand-500 focus:outline-none"
+                  value={form.city}
+                  onChange={(e) => setForm({ ...form, city: e.target.value })}
+                  placeholder="San Francisco"
+                  className="w-full rounded-xl border border-slate-200 pl-9 pr-3 py-2.5 text-sm focus:border-brand-500 focus:outline-none"
                 />
               </div>
             </div>

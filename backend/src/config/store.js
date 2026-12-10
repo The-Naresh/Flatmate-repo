@@ -43,16 +43,10 @@ const users = {
       role: data.role || 'user',
       avatar: data.avatar || '',
       phone: data.phone || '',
-      age: data.age || null,
-      gender: data.gender || '',
-      occupation: data.occupation || '',
       bio: data.bio || '',
       location: {
         city: data.location?.city || '',
         area: data.location?.area || '',
-        address: data.location?.address || '',
-        lat: data.location?.lat ?? null,
-        lng: data.location?.lng ?? null,
       },
       budget: {
         min: Number(data.budget?.min ?? 500),
@@ -62,17 +56,12 @@ const users = {
         sleepSchedule: data.lifestyle?.sleepSchedule || 'Flexible',
         cleanliness: data.lifestyle?.cleanliness || 'Tidy',
         smoking: data.lifestyle?.smoking || 'Non-smoker',
-        drinking: data.lifestyle?.drinking || 'Social',
         pets: data.lifestyle?.pets || 'Pet Friendly',
-        foodPreference: data.lifestyle?.foodPreference || 'Flexible',
-        workSchedule: data.lifestyle?.workSchedule || 'Hybrid',
-        guests: data.lifestyle?.guests || 'Occasionally',
       },
       lookingForFlatmate: data.lookingForFlatmate ?? true,
       verification: {
         status: 'unverified',
         documentType: '',
-        documentNumber: '',
         documentUrl: '',
         reviewNote: '',
       },
@@ -123,7 +112,7 @@ const rooms = {
       if (filter.status) query.status = filter.status;
       if (filter.owner) query.owner = filter.owner;
       return Room.find(query)
-        .populate('owner', 'name email avatar occupation verification location phone')
+        .populate('owner', 'name email avatar verification location phone')
         .sort({ createdAt: -1 });
     }
     const db = loadLocalDb();
@@ -145,7 +134,6 @@ const rooms = {
                 name: owner.name,
                 email: owner.email,
                 avatar: owner.avatar,
-                occupation: owner.occupation,
                 verification: owner.verification,
                 location: owner.location,
                 phone: owner.phone,
@@ -157,7 +145,7 @@ const rooms = {
 
   async findById(id) {
     if (isMongo()) {
-      return Room.findById(id).populate('owner', 'name email avatar occupation verification location phone');
+      return Room.findById(id).populate('owner', 'name email avatar verification location phone');
     }
     const db = loadLocalDb();
     const room = db.rooms.find((r) => String(r._id) === String(id));
@@ -171,7 +159,6 @@ const rooms = {
             name: owner.name,
             email: owner.email,
             avatar: owner.avatar,
-            occupation: owner.occupation,
             verification: owner.verification,
             location: owner.location,
             phone: owner.phone,
@@ -183,7 +170,7 @@ const rooms = {
   async create(data) {
     if (isMongo()) {
       const room = await Room.create(data);
-      return Room.findById(room._id).populate('owner', 'name email avatar occupation verification location phone');
+      return Room.findById(room._id).populate('owner', 'name email avatar verification location phone');
     }
     const db = loadLocalDb();
     const now = new Date().toISOString();
@@ -219,7 +206,7 @@ const rooms = {
     if (isMongo()) {
       return Room.findByIdAndUpdate(id, { $set: updates }, { new: true, runValidators: true }).populate(
         'owner',
-        'name email avatar occupation verification location phone'
+        'name email avatar verification location phone'
       );
     }
     const db = loadLocalDb();
@@ -253,8 +240,8 @@ const matches = {
   async findForUser(userId) {
     if (isMongo()) {
       return Match.find({ $or: [{ fromUser: userId }, { toUser: userId }] })
-        .populate('fromUser', 'name avatar occupation location verification')
-        .populate('toUser', 'name avatar occupation location verification')
+        .populate('fromUser', 'name avatar location verification')
+        .populate('toUser', 'name avatar location verification')
         .populate('targetRoom', 'title rent location photos')
         .sort({ createdAt: -1 });
     }
@@ -271,10 +258,10 @@ const matches = {
         return {
           ...m,
           fromUser: from
-            ? { _id: from._id, name: from.name, avatar: from.avatar, occupation: from.occupation, location: from.location, verification: from.verification }
+            ? { _id: from._id, name: from.name, avatar: from.avatar, location: from.location, verification: from.verification }
             : m.fromUser,
           toUser: to
-            ? { _id: to._id, name: to.name, avatar: to.avatar, occupation: to.occupation, location: to.location, verification: to.verification }
+            ? { _id: to._id, name: to.name, avatar: to.avatar, location: to.location, verification: to.verification }
             : m.toUser,
           targetRoom: room
             ? { _id: room._id, title: room.title, rent: room.rent, location: room.location, photos: room.photos }

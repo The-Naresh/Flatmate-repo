@@ -132,7 +132,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
               />
               <div className="min-w-0 flex-1">
                 <p className="text-sm font-semibold text-slate-900 truncate">{user.name}</p>
-                <p className="text-xs text-slate-500 truncate">{user.occupation || user.email}</p>
+                <p className="text-xs text-slate-500 truncate">{user.email}</p>
               </div>
             </div>
             <div className="mt-2.5 flex items-center justify-between">

@@ -3,12 +3,10 @@ function calculateProfileCompletion(user) {
 
   const checks = [
     { key: 'avatar', label: 'Profile photo', done: Boolean(user.avatar) },
-    { key: 'occupation', label: 'Occupation', done: Boolean(user.occupation && user.occupation.trim()) },
-    { key: 'location', label: 'Preferred city & area', done: Boolean(user.location?.city && user.location?.area) },
-    { key: 'budget', label: 'Monthly budget', done: Boolean(user.budget?.min > 0 && user.budget?.max > 0) },
-    { key: 'bio', label: 'Short bio', done: Boolean(user.bio && user.bio.trim().length >= 10) },
-    { key: 'age', label: 'Age & gender', done: Boolean(user.age && user.gender) },
     { key: 'phone', label: 'Phone number', done: Boolean(user.phone && user.phone.trim()) },
+    { key: 'location', label: 'Preferred city & area', done: Boolean(user.location?.city && user.location?.area) },
+    { key: 'budget', label: 'Monthly budget', done: Boolean(user.budget?.max > 0) },
+    { key: 'bio', label: 'Short bio', done: Boolean(user.bio && user.bio.trim().length >= 10) },
     {
       key: 'lifestyle',
       label: 'Lifestyle preferences',
@@ -80,16 +78,12 @@ function calculateCompatibility(userA, userB) {
     score += 12;
   }
 
-  // 3. Lifestyle preferences (up to 50 points across 8 attributes)
+  // 3. Lifestyle preferences (up to 50 points across 4 core attributes)
   const weights = [
-    { key: 'sleepSchedule', weight: 8, label: 'Sleep schedule' },
-    { key: 'cleanliness', weight: 9, label: 'Cleanliness' },
-    { key: 'smoking', weight: 9, label: 'Smoking preference' },
-    { key: 'drinking', weight: 5, label: 'Drinking habits' },
-    { key: 'pets', weight: 6, label: 'Pet preference' },
-    { key: 'foodPreference', weight: 5, label: 'Food habits' },
-    { key: 'workSchedule', weight: 4, label: 'Work schedule' },
-    { key: 'guests', weight: 4, label: 'Guest policy' },
+    { key: 'sleepSchedule', weight: 13, label: 'Sleep schedule' },
+    { key: 'cleanliness', weight: 14, label: 'Cleanliness' },
+    { key: 'smoking', weight: 14, label: 'Smoking preference' },
+    { key: 'pets', weight: 9, label: 'Pet preference' },
   ];
 
   const lifeA = userA.lifestyle || {};
@@ -108,10 +102,8 @@ function calculateCompatibility(userA, userB) {
     } else if (valA === 'Flexible' || valB === 'Flexible') {
       score += Math.round(item.weight * 0.7);
     } else if (
-      (item.key === 'cleanliness' &&
-        ((valA === 'Neat Freak' && valB === 'Tidy') || (valA === 'Tidy' && valB === 'Neat Freak'))) ||
-      (item.key === 'drinking' &&
-        ((valA === 'Never' && valB === 'Social') || (valA === 'Social' && valB === 'Never')))
+      item.key === 'cleanliness' &&
+      ((valA === 'Neat Freak' && valB === 'Tidy') || (valA === 'Tidy' && valB === 'Neat Freak'))
     ) {
       score += Math.round(item.weight * 0.5);
     }

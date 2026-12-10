@@ -45,6 +45,8 @@ function saveLocalDb(data) {
 }
 
 async function seedIfEmpty() {
+  if (process.env.SEED_DEMO_DATA !== 'true') return;
+
   if (mode === 'mongoose') {
     const count = await User.countDocuments();
     if (count > 0) return;
@@ -89,13 +91,39 @@ async function seedIfEmpty() {
 }
 
 async function connectDB() {
-  const uri = process.env.MONGODB_URI || 'mongodb://localhost:27017/flatmate_mvp';
-  const allowFallback = process.env.ALLOW_LOCAL_DB_FALLBACK !== 'false';
+  const isProd = process.env.NODE_ENV === 'production';
+  const uri = (process.env.MONGODB_URI || '').trim();
+  const allowFallback = !isProd && process.env.ALLOW_LOCAL_DB_FALLBACK === 'true';
+
+  if (!uri) {
+    if (!allowFallback) {
+      throw new Error(
+        'MONGODB_URI is not set. Configure your MongoDB Atlas connection string in backend/.env (or environment variables).'
+      );
+    }
+    mode = 'local';
+    console.warn('MONGODB_URI not set. Using local JSON store fallback at data/local-db.json (development only).');
+    await seedIfEmpty();
+    return;
+  }
+
+  if (isProd && /^mongodb:\/\/(localhost|127\.0\.0\.1)/i.test(uri)) {
+    throw new Error('MONGODB_URI points to localhost in production. Set a MongoDB Atlas URI.');
+  }
 
   try {
-    await mongoose.connect(uri, { serverSelectionTimeoutMS: 10000 });
+    await mongoose.connect(uri, {
+      serverSelectionTimeoutMS: 10000,
+      maxPoolSize: 10,
+    });
     mode = 'mongoose';
-    console.log('Connected to MongoDB');
+    mongoose.connection.on('error', (err) => {
+      console.error('MongoDB runtime error:', err.message);
+    });
+    mongoose.connection.on('disconnected', () => {
+      console.warn('MongoDB disconnected.');
+    });
+    console.log(`Connected to MongoDB (${mongoose.connection.name})`);
     await seedIfEmpty();
   } catch (err) {
     if (!allowFallback) {

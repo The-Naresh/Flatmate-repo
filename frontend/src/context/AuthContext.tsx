@@ -14,9 +14,7 @@ interface AuthContextValue {
     name: string;
     email: string;
     password: string;
-    occupation?: string;
     city?: string;
-    area?: string;
     minBudget?: number;
     maxBudget?: number;
   }) => Promise<void>;
@@ -76,9 +74,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     name: string;
     email: string;
     password: string;
-    occupation?: string;
     city?: string;
-    area?: string;
     minBudget?: number;
     maxBudget?: number;
   }) => {

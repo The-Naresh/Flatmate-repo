@@ -290,9 +290,10 @@ function FindContent() {
                         <div>
                           <h3 className="text-base font-semibold text-slate-900">
                             {person.name}
-                            {person.age ? <span className="text-slate-400 font-normal">, {person.age}</span> : null}
                           </h3>
-                          <p className="text-xs text-slate-500">{person.occupation || 'Member'}</p>
+                          <p className="text-xs text-slate-500">
+                            {person.location?.city || 'Looking for flatmate'}
+                          </p>
                           <div className="mt-1">
                             <VerificationBadge status={person.verification?.status} />
                           </div>
@@ -329,7 +330,6 @@ function FindContent() {
                           Clean: person.lifestyle.cleanliness,
                           Smoke: person.lifestyle.smoking,
                           Pets: person.lifestyle.pets,
-                          Work: person.lifestyle.workSchedule,
                         }).map(([k, v]) => (
                           <span
                             key={k}
@@ -555,9 +555,8 @@ function FindContent() {
                 <div>
                   <h3 className="text-xl font-bold text-slate-900">{selectedFlatmate.name}</h3>
                   <p className="text-sm text-slate-500">
-                    {selectedFlatmate.occupation || 'Member'}
-                    {selectedFlatmate.age ? ` • ${selectedFlatmate.age} yrs` : ''}
-                    {selectedFlatmate.gender ? ` • ${selectedFlatmate.gender}` : ''}
+                    {selectedFlatmate.location?.area ? `${selectedFlatmate.location.area}, ` : ''}
+                    {selectedFlatmate.location?.city || 'Flexible location'}
                   </p>
                   <div className="mt-1.5 flex items-center gap-2">
                     <VerificationBadge status={selectedFlatmate.verification?.status} />
@@ -624,11 +623,7 @@ function FindContent() {
                     Sleep: selectedFlatmate.lifestyle.sleepSchedule,
                     Cleanliness: selectedFlatmate.lifestyle.cleanliness,
                     Smoking: selectedFlatmate.lifestyle.smoking,
-                    Drinking: selectedFlatmate.lifestyle.drinking,
                     Pets: selectedFlatmate.lifestyle.pets,
-                    Food: selectedFlatmate.lifestyle.foodPreference,
-                    Work: selectedFlatmate.lifestyle.workSchedule,
-                    Guests: selectedFlatmate.lifestyle.guests,
                   }).map(([label, val]) => (
                     <div key={label} className="rounded-xl border border-slate-200 p-2.5">
                       <span className="block text-[11px] text-slate-400">{label}</span>
@@ -787,9 +782,7 @@ function FindContent() {
                         </p>
                         <VerificationBadge status={selectedRoom.owner.verification?.status} />
                       </div>
-                      <p className="text-xs text-slate-500">
-                        {selectedRoom.owner.occupation || 'Property Host'}
-                      </p>
+                      <p className="text-xs text-slate-500">Property Host</p>
                       <div className="mt-1 flex flex-wrap items-center gap-3 text-xs text-slate-600">
                         {selectedRoom.owner.email && (
                           <span className="inline-flex items-center gap-1">

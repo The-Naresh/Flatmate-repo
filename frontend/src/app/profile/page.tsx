@@ -8,7 +8,6 @@ import {
   ShieldCheck,
   UploadCloud,
   MapPin,
-  Briefcase,
   DollarSign,
   CheckCircle2,
   X,
@@ -32,31 +31,22 @@ export default function ProfilePage() {
     name: '',
     avatar: '',
     phone: '',
-    age: '',
-    gender: '',
-    occupation: '',
     bio: '',
     city: '',
     area: '',
-    address: '',
-    minBudget: '600',
-    maxBudget: '1600',
+    minBudget: '500',
+    maxBudget: '1500',
     lookingForFlatmate: true,
     lifestyle: {
       sleepSchedule: 'Flexible',
       cleanliness: 'Tidy',
       smoking: 'Non-smoker',
-      drinking: 'Social',
       pets: 'Pet Friendly',
-      foodPreference: 'Flexible',
-      workSchedule: 'Hybrid',
-      guests: 'Occasionally',
     } as LifestylePreferences,
   });
 
   const [verifyForm, setVerifyForm] = useState({
     documentType: 'Passport',
-    documentNumber: '',
     documentUrl: '',
   });
 
@@ -66,30 +56,21 @@ export default function ProfilePage() {
       name: user.name || '',
       avatar: user.avatar || '',
       phone: user.phone || '',
-      age: user.age ? String(user.age) : '',
-      gender: user.gender || '',
-      occupation: user.occupation || '',
       bio: user.bio || '',
       city: user.location?.city || '',
       area: user.location?.area || '',
-      address: user.location?.address || '',
-      minBudget: String(user.budget?.min ?? 600),
-      maxBudget: String(user.budget?.max ?? 1600),
+      minBudget: String(user.budget?.min ?? 500),
+      maxBudget: String(user.budget?.max ?? 1500),
       lookingForFlatmate: user.lookingForFlatmate ?? true,
       lifestyle: {
         sleepSchedule: user.lifestyle?.sleepSchedule || 'Flexible',
         cleanliness: user.lifestyle?.cleanliness || 'Tidy',
         smoking: user.lifestyle?.smoking || 'Non-smoker',
-        drinking: user.lifestyle?.drinking || 'Social',
         pets: user.lifestyle?.pets || 'Pet Friendly',
-        foodPreference: user.lifestyle?.foodPreference || 'Flexible',
-        workSchedule: user.lifestyle?.workSchedule || 'Hybrid',
-        guests: user.lifestyle?.guests || 'Occasionally',
       },
     });
     setVerifyForm({
       documentType: user.verification?.documentType || 'Passport',
-      documentNumber: user.verification?.documentNumber || '',
       documentUrl: user.verification?.documentUrl || '',
     });
   }, [user]);
@@ -147,15 +128,11 @@ export default function ProfilePage() {
           name: form.name,
           avatar: form.avatar,
           phone: form.phone,
-          age: form.age ? Number(form.age) : undefined,
-          gender: form.gender,
-          occupation: form.occupation,
           bio: form.bio,
           lookingForFlatmate: form.lookingForFlatmate,
           location: {
             city: form.city,
             area: form.area,
-            address: form.address,
           },
           budget: {
             min: Number(form.minBudget),
@@ -179,6 +156,10 @@ export default function ProfilePage() {
 
   const handleSubmitVerification = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!verifyForm.documentUrl) {
+      setNotice({ type: 'error', text: 'Please upload an ID photo before submitting.' });
+      return;
+    }
     setSubmittingVerify(true);
     setNotice(null);
     try {
@@ -251,12 +232,6 @@ export default function ProfilePage() {
               </div>
               <p className="text-sm text-slate-500 mt-0.5">{user.email}</p>
               <div className="mt-2 flex flex-wrap items-center gap-3 text-xs text-slate-600">
-                {user.occupation && (
-                  <span className="inline-flex items-center gap-1">
-                    <Briefcase className="h-3.5 w-3.5 text-slate-400" />
-                    {user.occupation}
-                  </span>
-                )}
                 {user.location?.city && (
                   <span className="inline-flex items-center gap-1">
                     <MapPin className="h-3.5 w-3.5 text-slate-400" />
@@ -351,46 +326,6 @@ export default function ProfilePage() {
               </div>
 
               <div>
-                <label className="block text-xs font-medium text-slate-500 mb-1">Age</label>
-                <input
-                  type="number"
-                  min={18}
-                  max={99}
-                  disabled={!editing}
-                  value={form.age}
-                  onChange={(e) => setForm({ ...form, age: e.target.value })}
-                  className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm disabled:bg-slate-50"
-                />
-              </div>
-
-              <div>
-                <label className="block text-xs font-medium text-slate-500 mb-1">Gender</label>
-                <select
-                  disabled={!editing}
-                  value={form.gender}
-                  onChange={(e) => setForm({ ...form, gender: e.target.value })}
-                  className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm bg-white disabled:bg-slate-50"
-                >
-                  <option value="">Select gender</option>
-                  <option value="Male">Male</option>
-                  <option value="Female">Female</option>
-                  <option value="Non-binary">Non-binary</option>
-                  <option value="Prefer not to say">Prefer not to say</option>
-                </select>
-              </div>
-
-              <div>
-                <label className="block text-xs font-medium text-slate-500 mb-1">Occupation</label>
-                <input
-                  type="text"
-                  disabled={!editing}
-                  value={form.occupation}
-                  onChange={(e) => setForm({ ...form, occupation: e.target.value })}
-                  className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm disabled:bg-slate-50"
-                />
-              </div>
-
-              <div>
                 <label className="block text-xs font-medium text-slate-500 mb-1">City</label>
                 <input
                   type="text"
@@ -403,7 +338,7 @@ export default function ProfilePage() {
 
               <div>
                 <label className="block text-xs font-medium text-slate-500 mb-1">
-                  Preferred Neighborhood
+                  Preferred Area / Neighborhood
                 </label>
                 <input
                   type="text"
@@ -414,31 +349,32 @@ export default function ProfilePage() {
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-2">
-                <div>
-                  <label className="block text-xs font-medium text-slate-500 mb-1">
-                    Min Budget ($)
-                  </label>
-                  <input
-                    type="number"
-                    disabled={!editing}
-                    value={form.minBudget}
-                    onChange={(e) => setForm({ ...form, minBudget: e.target.value })}
-                    className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm disabled:bg-slate-50"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs font-medium text-slate-500 mb-1">
-                    Max Budget ($)
-                  </label>
-                  <input
-                    type="number"
-                    disabled={!editing}
-                    value={form.maxBudget}
-                    onChange={(e) => setForm({ ...form, maxBudget: e.target.value })}
-                    className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm disabled:bg-slate-50"
-                  />
-                </div>
+              <div>
+                <label className="block text-xs font-medium text-slate-500 mb-1">
+                  Min Budget ($/mo)
+                </label>
+                <input
+                  type="number"
+                  min={0}
+                  disabled={!editing}
+                  value={form.minBudget}
+                  onChange={(e) => setForm({ ...form, minBudget: e.target.value })}
+                  className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm disabled:bg-slate-50"
+                />
+              </div>
+
+              <div>
+                <label className="block text-xs font-medium text-slate-500 mb-1">
+                  Max Budget ($/mo)
+                </label>
+                <input
+                  type="number"
+                  min={0}
+                  disabled={!editing}
+                  value={form.maxBudget}
+                  onChange={(e) => setForm({ ...form, maxBudget: e.target.value })}
+                  className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm disabled:bg-slate-50"
+                />
               </div>
 
               <div className="sm:col-span-2">
@@ -475,29 +411,9 @@ export default function ProfilePage() {
                     options: ['Non-smoker', 'Occasional', 'Smoker'],
                   },
                   {
-                    key: 'drinking',
-                    label: 'Drinking',
-                    options: ['Never', 'Social', 'Regular'],
-                  },
-                  {
                     key: 'pets',
                     label: 'Pets',
                     options: ['No Pets', 'Pet Friendly', 'Has Pets'],
-                  },
-                  {
-                    key: 'foodPreference',
-                    label: 'Food',
-                    options: ['Vegetarian', 'Vegan', 'Non-Veg', 'Flexible'],
-                  },
-                  {
-                    key: 'workSchedule',
-                    label: 'Work Style',
-                    options: ['WFH', 'Hybrid', 'Office', 'Student'],
-                  },
-                  {
-                    key: 'guests',
-                    label: 'Guests',
-                    options: ['Rarely', 'Occasionally', 'Often'],
                   },
                 ].map((field) => (
                   <div key={field.key}>
@@ -547,7 +463,7 @@ export default function ProfilePage() {
                   Your identity is verified!
                 </p>
                 <p>
-                  Document: {user.verification.documentType} ({user.verification.documentNumber})
+                  Document: {user.verification.documentType}
                 </p>
                 {user.verification.reviewNote && <p>Note: {user.verification.reviewNote}</p>}
               </div>
@@ -588,23 +504,7 @@ export default function ProfilePage() {
 
                   <div>
                     <label className="block text-xs font-medium text-slate-600 mb-1">
-                      Document Number *
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      value={verifyForm.documentNumber}
-                      onChange={(e) =>
-                        setVerifyForm({ ...verifyForm, documentNumber: e.target.value })
-                      }
-                      placeholder="e.g. P-894210"
-                      className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-medium text-slate-600 mb-1">
-                      Upload ID Photo
+                      Upload ID Photo *
                     </label>
                     <label className="cursor-pointer rounded-xl border-2 border-dashed border-slate-300 bg-slate-50 hover:bg-slate-100 transition p-3 flex items-center justify-center gap-2 text-xs font-medium text-slate-600">
                       <UploadCloud className="h-4 w-4 text-brand-600" />

@@ -1,5 +1,6 @@
 require('dotenv').config();
-const { connectDB } = require('./config/db');
+process.env.SEED_DEMO_DATA = 'true';
+const { connectDB } = require('../config/db');
 
 (async () => {
   try {

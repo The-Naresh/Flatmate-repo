@@ -14,41 +14,40 @@ router.get('/', requireAuth, async (req, res) => {
 
 router.put('/', requireAuth, async (req, res) => {
   try {
-    const allowed = ['name', 'avatar', 'phone', 'age', 'gender', 'occupation', 'bio', 'lookingForFlatmate'];
+    const allowed = ['name', 'avatar', 'phone', 'bio', 'lookingForFlatmate'];
     const updates = {};
 
     for (const key of allowed) {
       if (req.body[key] !== undefined) {
-        updates[key] = req.body[key];
+        updates[key] = typeof req.body[key] === 'string' ? req.body[key].trim() : req.body[key];
       }
-    }
-
-    if (req.body.age !== undefined) {
-      updates.age = req.body.age ? Number(req.body.age) : undefined;
     }
 
     if (req.body.location) {
       updates.location = {
-        city: req.body.location.city ?? req.user.location?.city ?? '',
-        area: req.body.location.area ?? req.user.location?.area ?? '',
-        address: req.body.location.address ?? req.user.location?.address ?? '',
-        lat: req.body.location.lat ?? req.user.location?.lat,
-        lng: req.body.location.lng ?? req.user.location?.lng,
+        city: String(req.body.location.city ?? req.user.location?.city ?? '').trim(),
+        area: String(req.body.location.area ?? req.user.location?.area ?? '').trim(),
       };
     }
 
     if (req.body.budget) {
+      const minVal = Math.max(0, Number(req.body.budget.min ?? req.user.budget?.min ?? 500));
+      const maxVal = Math.max(minVal, Number(req.body.budget.max ?? req.user.budget?.max ?? 1500));
       updates.budget = {
-        min: Number(req.body.budget.min ?? req.user.budget?.min ?? 500),
-        max: Number(req.body.budget.max ?? req.user.budget?.max ?? 1500),
+        min: Number.isFinite(minVal) ? minVal : 500,
+        max: Number.isFinite(maxVal) ? maxVal : 1500,
       };
     }
 
     if (req.body.lifestyle) {
-      updates.lifestyle = {
-        ...(req.user.lifestyle || {}),
-        ...req.body.lifestyle,
-      };
+      const lifestyleKeys = ['sleepSchedule', 'cleanliness', 'smoking', 'pets'];
+      const nextLifestyle = { ...(req.user.lifestyle || {}) };
+      for (const key of lifestyleKeys) {
+        if (req.body.lifestyle[key] !== undefined) {
+          nextLifestyle[key] = req.body.lifestyle[key];
+        }
+      }
+      updates.lifestyle = nextLifestyle;
     }
 
     const updated = await store.users.updateById(req.user._id, updates);
@@ -67,17 +66,17 @@ router.put('/', requireAuth, async (req, res) => {
 
 router.post('/verify', requireAuth, async (req, res) => {
   try {
-    const { documentType, documentNumber, documentUrl } = req.body;
-    if (!documentType || !documentNumber) {
-      return res.status(400).json({ message: 'Document type and document number are required.' });
+    const { documentType, documentUrl } = req.body;
+    const resolvedDocUrl = documentUrl || req.user.verification?.documentUrl || '';
+    if (!documentType || !resolvedDocUrl) {
+      return res.status(400).json({ message: 'Document type and ID photo are required.' });
     }
 
     const updated = await store.users.updateById(req.user._id, {
       verification: {
         status: 'pending',
         documentType,
-        documentNumber,
-        documentUrl: documentUrl || req.user.verification?.documentUrl || '',
+        documentUrl: resolvedDocUrl,
         submittedAt: new Date(),
         reviewNote: '',
       },
