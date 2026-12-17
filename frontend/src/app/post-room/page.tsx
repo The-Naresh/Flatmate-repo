@@ -82,16 +82,17 @@ export default function PostRoomPage() {
   };
 
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    if (!e.target.files || e.target.files.length === 0) return;
+    const file = e.target.files?.[0];
+    if (!file) return;
     setUploading(true);
     setMessage(null);
     try {
-      const urls = await uploadImages(e.target.files);
-      setForm((prev) => ({ ...prev, photos: [...prev.photos, ...urls] }));
+      const urls = await uploadImages([file]);
+      setForm((prev) => ({ ...prev, photos: urls.slice(0, 1) }));
     } catch (err) {
       setMessage({
         type: 'error',
-        text: err instanceof Error ? err.message : 'Failed to upload photos.',
+        text: err instanceof Error ? err.message : 'Failed to upload photo.',
       });
     } finally {
       setUploading(false);
@@ -102,7 +103,7 @@ export default function PostRoomPage() {
   const addPhotoUrl = () => {
     const trimmed = photoUrlInput.trim();
     if (!trimmed) return;
-    setForm((prev) => ({ ...prev, photos: [...prev.photos, trimmed] }));
+    setForm((prev) => ({ ...prev, photos: [trimmed] }));
     setPhotoUrlInput('');
   };
 
@@ -395,18 +396,19 @@ export default function PostRoomPage() {
               </div>
             </div>
 
-            {/* Photos Upload */}
+            {/* Photo Upload (1 photo max) */}
             <div className="space-y-3">
-              <label className="block text-sm font-medium text-slate-700">Property Photos</label>
+              <label className="block text-sm font-medium text-slate-700">
+                Property Photo <span className="text-xs font-normal text-slate-400">(1 photo max)</span>
+              </label>
 
               <div className="flex flex-col sm:flex-row gap-3">
                 <label className="flex-1 cursor-pointer rounded-xl border-2 border-dashed border-slate-300 bg-slate-50/70 hover:bg-slate-100/70 transition p-4 flex items-center justify-center gap-2 text-sm font-medium text-slate-600">
                   <UploadCloud className="h-5 w-5 text-brand-600" />
-                  {uploading ? 'Uploading...' : 'Upload Image Files'}
+                  {uploading ? 'Uploading...' : form.photos.length > 0 ? 'Replace House Photo' : 'Upload House Photo'}
                   <input
                     type="file"
                     accept="image/*"
-                    multiple
                     onChange={handleFileUpload}
                     className="hidden"
                   />

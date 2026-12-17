@@ -93,7 +93,7 @@ router.post('/', requireAuth, async (req, res) => {
       deposit: Number(deposit),
       roomType,
       facilities: Array.isArray(facilities) ? facilities : [],
-      photos: Array.isArray(photos) ? photos : [],
+      photos: Array.isArray(photos) ? photos.slice(0, 1) : [],
       availableFrom: availableFrom || '',
       isAvailable: isAvailable !== undefined ? Boolean(isAvailable) : true,
       status: 'active',
@@ -123,6 +123,7 @@ router.put('/:id', requireAuth, async (req, res) => {
     for (const f of fields) {
       if (req.body[f] !== undefined) updates[f] = req.body[f];
     }
+    if (Array.isArray(updates.photos)) updates.photos = updates.photos.slice(0, 1);
     if (req.body.rent !== undefined) updates.rent = Number(req.body.rent);
     if (req.body.deposit !== undefined) updates.deposit = Number(req.body.deposit);
     if (req.body.location) {

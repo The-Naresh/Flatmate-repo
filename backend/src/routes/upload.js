@@ -4,7 +4,7 @@ const { upload, persistUploadedFile, hasCloudinary } = require('../middleware/up
 
 const router = express.Router();
 
-router.post('/', requireAuth, upload.array('images', 6), async (req, res) => {
+router.post('/', requireAuth, upload.array('images', 1), async (req, res) => {
   try {
     const files = req.files || [];
     if (files.length === 0) {
