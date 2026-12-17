@@ -89,9 +89,10 @@ export default function DashboardPage() {
         <div className="space-y-8">
           {/* Welcome Banner + Profile Completion */}
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            <div className="lg:col-span-2 rounded-2xl bg-gradient-to-br from-slate-900 via-slate-800 to-brand-900 p-6 sm:p-7 text-white shadow-sm flex flex-col justify-between">
-              <div>
-                <div className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-xs font-medium text-brand-200 mb-3">
+            <div className="relative overflow-hidden lg:col-span-2 rounded-2xl bg-gradient-to-br from-slate-900 via-slate-800 to-brand-900 p-6 sm:p-7 text-white shadow-lg shadow-slate-900/10 flex flex-col justify-between">
+              <div className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-brand-500/20 blur-3xl" />
+              <div className="relative">
+                <div className="inline-flex items-center gap-1.5 rounded-full bg-white/10 border border-white/10 px-3 py-1 text-xs font-medium text-brand-200 mb-3">
                   <Sparkles className="h-3.5 w-3.5" />
                   Welcome back to NestMate
                 </div>
@@ -107,20 +108,20 @@ export default function DashboardPage() {
                 </p>
               </div>
 
-              <div className="mt-6 grid grid-cols-2 sm:grid-cols-4 gap-3">
-                <div className="rounded-xl bg-white/10 px-3.5 py-2.5">
+              <div className="relative mt-6 grid grid-cols-2 sm:grid-cols-4 gap-3">
+                <div className="rounded-xl bg-white/10 backdrop-blur-sm border border-white/10 px-3.5 py-2.5">
                   <p className="text-xs text-slate-300">Mutual Matches</p>
                   <p className="text-xl font-bold mt-0.5">{data.stats.totalMatches}</p>
                 </div>
-                <div className="rounded-xl bg-white/10 px-3.5 py-2.5">
+                <div className="rounded-xl bg-white/10 backdrop-blur-sm border border-white/10 px-3.5 py-2.5">
                   <p className="text-xs text-slate-300">Interests Sent</p>
                   <p className="text-xl font-bold mt-0.5">{data.stats.sentInterests}</p>
                 </div>
-                <div className="rounded-xl bg-white/10 px-3.5 py-2.5">
+                <div className="rounded-xl bg-white/10 backdrop-blur-sm border border-white/10 px-3.5 py-2.5">
                   <p className="text-xs text-slate-300">Received</p>
                   <p className="text-xl font-bold mt-0.5">{data.stats.receivedInterests}</p>
                 </div>
-                <div className="rounded-xl bg-white/10 px-3.5 py-2.5">
+                <div className="rounded-xl bg-white/10 backdrop-blur-sm border border-white/10 px-3.5 py-2.5">
                   <p className="text-xs text-slate-300">Available Rooms</p>
                   <p className="text-xl font-bold mt-0.5">{data.stats.activeListings}</p>
                 </div>
@@ -128,7 +129,7 @@ export default function DashboardPage() {
             </div>
 
             {/* Profile Completion Card */}
-            <div className="rounded-2xl bg-white p-6 border border-slate-200/80 shadow-xs flex flex-col justify-between">
+            <div className="rounded-2xl bg-white p-6 border border-slate-200/80 shadow-sm flex flex-col justify-between">
               <div>
                 <div className="flex items-center justify-between">
                   <h3 className="text-base font-semibold text-slate-900">Profile Completion</h3>
@@ -253,7 +254,7 @@ export default function DashboardPage() {
               {data.recommendedFlatmates.map((person) => (
                 <div
                   key={person._id}
-                  className="rounded-2xl bg-white border border-slate-200/80 p-5 shadow-xs flex flex-col justify-between"
+                  className="rounded-2xl bg-white border border-slate-200/80 p-5 shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all flex flex-col justify-between"
                 >
                   <div>
                     <div className="flex items-start justify-between gap-2">
@@ -355,7 +356,7 @@ export default function DashboardPage() {
                 <Link
                   key={room._id}
                   href={`/find?tab=room&roomId=${room._id}`}
-                  className="group rounded-2xl bg-white border border-slate-200/80 overflow-hidden shadow-xs hover:shadow-md transition flex flex-col"
+                  className="group rounded-2xl bg-white border border-slate-200/80 overflow-hidden shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all flex flex-col"
                 >
                   <div className="relative h-40 bg-slate-100 overflow-hidden">
                     <img
