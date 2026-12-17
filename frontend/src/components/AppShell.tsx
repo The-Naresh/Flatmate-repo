@@ -39,7 +39,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
 
   if (loading || !user) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-[#f8f7f4]">
+      <div className="min-h-screen flex items-center justify-center bg-[#f9f8f5]">
         <div className="flex flex-col items-center gap-3">
           <div className="h-10 w-10 animate-spin rounded-full border-4 border-brand-200 border-t-brand-600" />
           <p className="text-sm text-slate-500 font-medium">Loading your workspace...</p>
@@ -128,7 +128,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
               <img
                 src={
                   user.avatar ||
-                  `https://ui-avatars.com/api/?name=${encodeURIComponent(user.name)}&background=2d7ff9&color=fff`
+                  `https://ui-avatars.com/api/?name=${encodeURIComponent(user.name)}&background=0f766e&color=fff`
                 }
                 alt={user.name}
                 className="h-9 w-9 rounded-full object-cover border border-slate-200"
@@ -196,7 +196,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
               <img
                 src={
                   user.avatar ||
-                  `https://ui-avatars.com/api/?name=${encodeURIComponent(user.name)}&background=2d7ff9&color=fff`
+                  `https://ui-avatars.com/api/?name=${encodeURIComponent(user.name)}&background=0f766e&color=fff`
                 }
                 alt={user.name}
                 className="h-8 w-8 rounded-full object-cover border border-slate-200"

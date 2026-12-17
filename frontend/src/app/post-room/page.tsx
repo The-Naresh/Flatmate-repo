@@ -202,7 +202,7 @@ export default function PostRoomPage() {
     <AppShell>
       <div className="space-y-8">
         {/* Publish / Edit Room Form */}
-        <div className="rounded-2xl bg-white border border-slate-200/80 shadow-xs p-6 sm:p-8">
+        <div className="rounded-2xl bg-white border border-slate-200/80 shadow-sm p-6 sm:p-8">
           <div className="flex items-center justify-between gap-4 mb-6">
             <div>
               <h2 className="text-xl font-bold text-slate-900">
@@ -466,7 +466,7 @@ export default function PostRoomPage() {
               <button
                 type="submit"
                 disabled={submitting || uploading}
-                className="inline-flex items-center gap-2 rounded-xl bg-brand-600 px-6 py-2.5 text-sm font-semibold text-white hover:bg-brand-700 disabled:opacity-60 transition shadow-xs"
+                className="inline-flex items-center gap-2 rounded-xl bg-brand-600 px-6 py-2.5 text-sm font-semibold text-white hover:bg-brand-700 disabled:opacity-60 transition shadow-sm"
               >
                 <PlusSquare className="h-4 w-4" />
                 {submitting
@@ -495,7 +495,7 @@ export default function PostRoomPage() {
               {myRooms.map((room) => (
                 <div
                   key={room._id}
-                  className="rounded-2xl bg-white border border-slate-200/80 p-4 shadow-xs flex gap-4"
+                  className="rounded-2xl bg-white border border-slate-200/80 p-4 shadow-sm flex gap-4"
                 >
                   <img
                     src={

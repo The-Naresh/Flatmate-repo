@@ -119,19 +119,19 @@ export default function AdminPanelPage() {
         {/* Overview Cards */}
         {stats && (
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-            <div className="rounded-2xl bg-white border border-slate-200/80 p-5 shadow-xs">
+            <div className="rounded-2xl bg-white border border-slate-200/80 p-5 shadow-sm">
               <p className="text-xs font-medium text-slate-500">Registered Users</p>
               <p className="text-2xl font-bold text-slate-900 mt-1">{stats.totalUsers}</p>
             </div>
-            <div className="rounded-2xl bg-white border border-slate-200/80 p-5 shadow-xs">
+            <div className="rounded-2xl bg-white border border-slate-200/80 p-5 shadow-sm">
               <p className="text-xs font-medium text-slate-500">Pending Verifications</p>
               <p className="text-2xl font-bold text-amber-600 mt-1">{stats.pendingVerifications}</p>
             </div>
-            <div className="rounded-2xl bg-white border border-slate-200/80 p-5 shadow-xs">
+            <div className="rounded-2xl bg-white border border-slate-200/80 p-5 shadow-sm">
               <p className="text-xs font-medium text-slate-500">Verified Users</p>
               <p className="text-2xl font-bold text-emerald-600 mt-1">{stats.verifiedUsers}</p>
             </div>
-            <div className="rounded-2xl bg-white border border-slate-200/80 p-5 shadow-xs">
+            <div className="rounded-2xl bg-white border border-slate-200/80 p-5 shadow-sm">
               <p className="text-xs font-medium text-slate-500">Active Room Listings</p>
               <p className="text-2xl font-bold text-brand-700 mt-1">
                 {stats.activeRooms} / {stats.totalRooms}
@@ -141,7 +141,7 @@ export default function AdminPanelPage() {
         )}
 
         {/* Tabs */}
-        <div className="inline-flex rounded-xl bg-white p-1 border border-slate-200 shadow-xs">
+        <div className="inline-flex rounded-xl bg-white p-1 border border-slate-200 shadow-sm">
           <button
             type="button"
             onClick={() => setTab('verifications')}
@@ -189,13 +189,13 @@ export default function AdminPanelPage() {
               verificationRequests.map((reqUser) => (
                 <div
                   key={reqUser._id}
-                  className="rounded-2xl bg-white border border-slate-200/80 p-5 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-5"
+                  className="rounded-2xl bg-white border border-slate-200/80 p-5 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-5"
                 >
                   <div className="flex items-start gap-4">
                     <img
                       src={
                         reqUser.avatar ||
-                        `https://ui-avatars.com/api/?name=${encodeURIComponent(reqUser.name)}&background=2d7ff9&color=fff`
+                        `https://ui-avatars.com/api/?name=${encodeURIComponent(reqUser.name)}&background=0f766e&color=fff`
                       }
                       alt={reqUser.name}
                       className="h-12 w-12 rounded-full object-cover border border-slate-200 shrink-0"
@@ -260,7 +260,7 @@ export default function AdminPanelPage() {
 
         {/* TAB 2: REGISTERED USERS */}
         {tab === 'users' && (
-          <div className="rounded-2xl bg-white border border-slate-200/80 shadow-xs overflow-hidden">
+          <div className="rounded-2xl bg-white border border-slate-200/80 shadow-sm overflow-hidden">
             <div className="p-4 border-b border-slate-100 flex items-center justify-between gap-4">
               <h3 className="text-sm font-bold text-slate-900">All Registered Users</h3>
               <div className="relative w-64">
@@ -294,7 +294,7 @@ export default function AdminPanelPage() {
                           <img
                             src={
                               u.avatar ||
-                              `https://ui-avatars.com/api/?name=${encodeURIComponent(u.name)}&background=2d7ff9&color=fff`
+                              `https://ui-avatars.com/api/?name=${encodeURIComponent(u.name)}&background=0f766e&color=fff`
                             }
                             alt={u.name}
                             className="h-8 w-8 rounded-full object-cover"
@@ -325,7 +325,7 @@ export default function AdminPanelPage() {
 
         {/* TAB 3: MANAGE ROOM LISTINGS */}
         {tab === 'rooms' && (
-          <div className="rounded-2xl bg-white border border-slate-200/80 shadow-xs overflow-hidden">
+          <div className="rounded-2xl bg-white border border-slate-200/80 shadow-sm overflow-hidden">
             <div className="p-4 border-b border-slate-100">
               <h3 className="text-sm font-bold text-slate-900">All Room Listings</h3>
             </div>

@@ -201,13 +201,13 @@ export default function ProfilePage() {
         )}
 
         {/* Top Profile Header Card */}
-        <div className="rounded-2xl bg-white border border-slate-200/80 shadow-xs p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+        <div className="rounded-2xl bg-white border border-slate-200/80 shadow-sm p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-6">
           <div className="flex items-center gap-5">
             <div className="relative">
               <img
                 src={
                   form.avatar ||
-                  `https://ui-avatars.com/api/?name=${encodeURIComponent(user.name)}&background=2d7ff9&color=fff`
+                  `https://ui-avatars.com/api/?name=${encodeURIComponent(user.name)}&background=0f766e&color=fff`
                 }
                 alt={user.name}
                 className="h-20 w-20 rounded-full object-cover border-2 border-slate-200"
@@ -283,7 +283,7 @@ export default function ProfilePage() {
           {/* Personal, Occupation, Location, Budget & Lifestyle */}
           <form
             onSubmit={handleSaveProfile}
-            className="lg:col-span-2 rounded-2xl bg-white border border-slate-200/80 shadow-xs p-6 space-y-6"
+            className="lg:col-span-2 rounded-2xl bg-white border border-slate-200/80 shadow-sm p-6 space-y-6"
           >
             <div className="flex items-center justify-between">
               <h3 className="text-base font-bold text-slate-900">
@@ -447,7 +447,7 @@ export default function ProfilePage() {
           </form>
 
           {/* Identity Verification Card */}
-          <div className="rounded-2xl bg-white border border-slate-200/80 shadow-xs p-6 space-y-5 self-start">
+          <div className="rounded-2xl bg-white border border-slate-200/80 shadow-sm p-6 space-y-5 self-start">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <ShieldCheck className="h-5 w-5 text-brand-600" />

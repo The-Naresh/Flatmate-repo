@@ -89,8 +89,8 @@ export default function DashboardPage() {
         <div className="space-y-8">
           {/* Welcome Banner + Profile Completion */}
           <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-            <div className="relative overflow-hidden lg:col-span-2 rounded-2xl bg-gradient-to-br from-slate-900 via-slate-800 to-brand-900 p-6 sm:p-7 text-white shadow-lg shadow-slate-900/10 flex flex-col justify-between">
-              <div className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-brand-500/20 blur-3xl" />
+            <div className="relative overflow-hidden lg:col-span-2 rounded-2xl bg-gradient-to-br from-brand-900 via-teal-900 to-slate-900 p-6 sm:p-7 text-white shadow-lg shadow-teal-950/15 flex flex-col justify-between">
+              <div className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-teal-400/20 blur-3xl" />
               <div className="relative">
                 <div className="inline-flex items-center gap-1.5 rounded-full bg-white/10 border border-white/10 px-3 py-1 text-xs font-medium text-brand-200 mb-3">
                   <Sparkles className="h-3.5 w-3.5" />
@@ -262,7 +262,7 @@ export default function DashboardPage() {
                         <img
                           src={
                             person.avatar ||
-                            `https://ui-avatars.com/api/?name=${encodeURIComponent(person.name)}&background=2d7ff9&color=fff`
+                            `https://ui-avatars.com/api/?name=${encodeURIComponent(person.name)}&background=0f766e&color=fff`
                           }
                           alt={person.name}
                           className="h-12 w-12 rounded-full object-cover border border-slate-200"
@@ -370,7 +370,7 @@ export default function DashboardPage() {
                     <span className="absolute top-2.5 left-2.5 rounded-lg bg-slate-900/75 backdrop-blur px-2.5 py-1 text-[11px] font-semibold text-white">
                       {room.roomType}
                     </span>
-                    <span className="absolute bottom-2.5 right-2.5 rounded-lg bg-white/95 px-2.5 py-1 text-xs font-bold text-slate-900 shadow-xs">
+                    <span className="absolute bottom-2.5 right-2.5 rounded-lg bg-white/95 px-2.5 py-1 text-xs font-bold text-slate-900 shadow-sm">
                       ${room.rent}/mo
                     </span>
                   </div>

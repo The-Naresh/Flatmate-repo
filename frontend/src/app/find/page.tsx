@@ -150,7 +150,7 @@ function FindContent() {
   return (
     <div className="space-y-6">
       {/* Main Section Header + Two Options Toggle */}
-      <div className="rounded-2xl bg-white p-5 sm:p-6 border border-slate-200/80 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="rounded-2xl bg-white p-5 sm:p-6 border border-slate-200/80 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
           <h2 className="text-xl font-bold text-slate-900">Find Your Ideal Match</h2>
           <p className="text-sm text-slate-500 mt-0.5">
@@ -164,7 +164,7 @@ function FindContent() {
             onClick={() => setActiveTab('flatmate')}
             className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition ${
               activeTab === 'flatmate'
-                ? 'bg-white text-brand-700 shadow-xs'
+                ? 'bg-white text-brand-700 shadow-sm'
                 : 'text-slate-600 hover:text-slate-900'
             }`}
           >
@@ -176,7 +176,7 @@ function FindContent() {
             onClick={() => setActiveTab('room')}
             className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition ${
               activeTab === 'room'
-                ? 'bg-white text-brand-700 shadow-xs'
+                ? 'bg-white text-brand-700 shadow-sm'
                 : 'text-slate-600 hover:text-slate-900'
             }`}
           >
@@ -190,7 +190,7 @@ function FindContent() {
       {activeTab === 'flatmate' && (
         <div className="space-y-6">
           {/* Flatmate Filters */}
-          <div className="rounded-2xl bg-white p-4 sm:p-5 border border-slate-200/80 shadow-xs">
+          <div className="rounded-2xl bg-white p-4 sm:p-5 border border-slate-200/80 shadow-sm">
             <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-400 mb-3">
               <SlidersHorizontal className="h-3.5 w-3.5" />
               Filter Flatmates
@@ -274,7 +274,7 @@ function FindContent() {
               {flatmates.map((person) => (
                 <div
                   key={person._id}
-                  className="rounded-2xl bg-white border border-slate-200/80 p-5 shadow-xs hover:shadow-md transition flex flex-col justify-between"
+                  className="rounded-2xl bg-white border border-slate-200/80 p-5 shadow-sm hover:shadow-md transition flex flex-col justify-between"
                 >
                   <div>
                     <div className="flex items-start justify-between gap-3">
@@ -282,7 +282,7 @@ function FindContent() {
                         <img
                           src={
                             person.avatar ||
-                            `https://ui-avatars.com/api/?name=${encodeURIComponent(person.name)}&background=2d7ff9&color=fff`
+                            `https://ui-avatars.com/api/?name=${encodeURIComponent(person.name)}&background=0f766e&color=fff`
                           }
                           alt={person.name}
                           className="h-14 w-14 rounded-full object-cover border border-slate-200"
@@ -380,7 +380,7 @@ function FindContent() {
       {activeTab === 'room' && (
         <div className="space-y-6">
           {/* Room Filters */}
-          <div className="rounded-2xl bg-white p-4 sm:p-5 border border-slate-200/80 shadow-xs">
+          <div className="rounded-2xl bg-white p-4 sm:p-5 border border-slate-200/80 shadow-sm">
             <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-slate-400 mb-3">
               <SlidersHorizontal className="h-3.5 w-3.5" />
               Filter Available Rooms
@@ -444,7 +444,7 @@ function FindContent() {
               {rooms.map((room) => (
                 <div
                   key={room._id}
-                  className="rounded-2xl bg-white border border-slate-200/80 overflow-hidden shadow-xs hover:shadow-md transition flex flex-col justify-between"
+                  className="rounded-2xl bg-white border border-slate-200/80 overflow-hidden shadow-sm hover:shadow-md transition flex flex-col justify-between"
                 >
                   <div>
                     <div className="relative h-48 bg-slate-100">
@@ -510,7 +510,7 @@ function FindContent() {
                       <img
                         src={
                           room.owner?.avatar ||
-                          `https://ui-avatars.com/api/?name=${encodeURIComponent(room.owner?.name || 'Owner')}&background=2d7ff9&color=fff`
+                          `https://ui-avatars.com/api/?name=${encodeURIComponent(room.owner?.name || 'Owner')}&background=0f766e&color=fff`
                         }
                         alt={room.owner?.name || 'Owner'}
                         className="h-7 w-7 rounded-full object-cover border border-slate-200"
@@ -547,7 +547,7 @@ function FindContent() {
                 <img
                   src={
                     selectedFlatmate.avatar ||
-                    `https://ui-avatars.com/api/?name=${encodeURIComponent(selectedFlatmate.name)}&background=2d7ff9&color=fff`
+                    `https://ui-avatars.com/api/?name=${encodeURIComponent(selectedFlatmate.name)}&background=0f766e&color=fff`
                   }
                   alt={selectedFlatmate.name}
                   className="h-16 w-16 rounded-full object-cover border border-slate-200"
@@ -770,7 +770,7 @@ function FindContent() {
                     <img
                       src={
                         selectedRoom.owner.avatar ||
-                        `https://ui-avatars.com/api/?name=${encodeURIComponent(selectedRoom.owner.name)}&background=2d7ff9&color=fff`
+                        `https://ui-avatars.com/api/?name=${encodeURIComponent(selectedRoom.owner.name)}&background=0f766e&color=fff`
                       }
                       alt={selectedRoom.owner.name}
                       className="h-12 w-12 rounded-full object-cover border border-slate-200"
