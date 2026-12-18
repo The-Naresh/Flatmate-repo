@@ -56,13 +56,12 @@ router.post('/register', async (req, res) => {
       },
     });
 
-    const delivery = await sendOtpEmail({ to: created.email, name: created.name, otp });
+    await sendOtpEmail({ to: created.email, name: created.name, otp });
 
     return res.status(201).json({
       requiresVerification: true,
       email: created.email,
       message: 'Verification code sent to your email.',
-      ...(delivery.delivered || process.env.NODE_ENV === 'production' ? {} : { devOtp: otp }),
     });
   } catch (err) {
     console.error('Register error:', err);
@@ -154,10 +153,9 @@ router.post('/resend-otp', async (req, res) => {
       },
     });
 
-    const delivery = await sendOtpEmail({ to: found.email, name: found.name, otp });
+    await sendOtpEmail({ to: found.email, name: found.name, otp });
     return res.json({
       message: 'A new verification code has been sent to your email.',
-      ...(delivery.delivered || process.env.NODE_ENV === 'production' ? {} : { devOtp: otp }),
     });
   } catch (err) {
     console.error('Resend OTP error:', err);

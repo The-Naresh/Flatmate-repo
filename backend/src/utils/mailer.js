@@ -9,7 +9,9 @@ function hashOtp(otp) {
 }
 
 async function sendOtpEmail({ to, name, otp }) {
-  const from = process.env.EMAIL_FROM || 'NestMate <onboarding@resend.dev>';
+  const from =
+    process.env.EMAIL_FROM ||
+    (process.env.SMTP_USER ? `NestMate <${process.env.SMTP_USER}>` : 'NestMate <onboarding@resend.dev>');
   const subject = `${otp} is your NestMate verification code`;
   const html = `
     <div style="font-family: Arial, sans-serif; max-width: 480px; margin: 0 auto; padding: 24px; color: #0f172a;">
@@ -26,6 +28,22 @@ async function sendOtpEmail({ to, name, otp }) {
     </div>
   `;
 
+  if (process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS) {
+    const nodemailer = require('nodemailer');
+    const port = Number(process.env.SMTP_PORT || 587);
+    const transporter = nodemailer.createTransport({
+      host: process.env.SMTP_HOST,
+      port,
+      secure: port === 465,
+      auth: {
+        user: process.env.SMTP_USER,
+        pass: process.env.SMTP_PASS,
+      },
+    });
+    await transporter.sendMail({ from, to, subject, html });
+    return { delivered: true, channel: 'smtp' };
+  }
+
   if (process.env.RESEND_API_KEY) {
     const res = await fetch('https://api.resend.com/emails', {
       method: 'POST',
@@ -40,26 +58,6 @@ async function sendOtpEmail({ to, name, otp }) {
       throw new Error(`Email delivery failed (${res.status}): ${errText}`);
     }
     return { delivered: true, channel: 'resend' };
-  }
-
-  if (process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS) {
-    let nodemailer;
-    try {
-      nodemailer = require('nodemailer');
-    } catch {
-      throw new Error('SMTP is configured, but nodemailer is not installed in backend.');
-    }
-    const transporter = nodemailer.createTransport({
-      host: process.env.SMTP_HOST,
-      port: Number(process.env.SMTP_PORT || 587),
-      secure: Number(process.env.SMTP_PORT) === 465,
-      auth: {
-        user: process.env.SMTP_USER,
-        pass: process.env.SMTP_PASS,
-      },
-    });
-    await transporter.sendMail({ from, to, subject, html });
-    return { delivered: true, channel: 'smtp' };
   }
 
   console.log(`[NestMate OTP] Verification code for ${to}: ${otp}`);

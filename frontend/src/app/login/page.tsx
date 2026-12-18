@@ -13,7 +13,6 @@ export default function LoginPage() {
   const [password, setPassword] = useState('');
   const [pendingEmail, setPendingEmail] = useState('');
   const [otp, setOtp] = useState('');
-  const [devOtp, setDevOtp] = useState('');
   const [notice, setNotice] = useState('');
   const [error, setError] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -67,7 +66,6 @@ export default function LoginPage() {
     try {
       const res = await resendEmailOtp(pendingEmail);
       setNotice(res.message);
-      if (res.devOtp) setDevOtp(res.devOtp);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Could not resend code.');
     } finally {
@@ -114,12 +112,6 @@ export default function LoginPage() {
           {notice && (
             <div className="mb-4 rounded-xl bg-brand-50 border border-brand-200 px-4 py-3 text-sm text-brand-800">
               {notice}
-            </div>
-          )}
-
-          {devOtp && pendingEmail && (
-            <div className="mb-4 rounded-xl bg-amber-50 border border-amber-200 px-4 py-2.5 text-xs text-amber-800">
-              Dev preview OTP: <span className="font-bold tracking-widest">{devOtp}</span>
             </div>
           )}
 

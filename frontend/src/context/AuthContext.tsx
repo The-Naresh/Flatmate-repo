@@ -9,7 +9,6 @@ interface RegisterResult {
   requiresVerification?: boolean;
   email?: string;
   message?: string;
-  devOtp?: string;
 }
 
 interface AuthContextValue {
@@ -26,7 +25,7 @@ interface AuthContextValue {
     maxBudget?: number;
   }) => Promise<RegisterResult>;
   verifyEmailOtp: (email: string, otp: string) => Promise<void>;
-  resendEmailOtp: (email: string) => Promise<{ message: string; devOtp?: string }>;
+  resendEmailOtp: (email: string) => Promise<{ message: string }>;
   logout: () => void;
   refreshUser: () => Promise<void>;
   setAuthState: (user: User, completion?: ProfileCompletion) => void;
@@ -118,7 +117,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   };
 
   const resendEmailOtp = async (email: string) => {
-    return apiFetch<{ message: string; devOtp?: string }>('/api/auth/resend-otp', {
+    return apiFetch<{ message: string }>('/api/auth/resend-otp', {
       method: 'POST',
       body: JSON.stringify({ email }),
     });
