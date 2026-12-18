@@ -76,8 +76,12 @@ const users = {
   },
 
   async updateById(id, updates) {
+    const nextUpdates = { ...updates };
+    if (nextUpdates.password) {
+      nextUpdates.password = await bcrypt.hash(nextUpdates.password, 10);
+    }
     if (isMongo()) {
-      return User.findByIdAndUpdate(id, { $set: updates }, { new: true, runValidators: true });
+      return User.findByIdAndUpdate(id, { $set: nextUpdates }, { new: true, runValidators: true });
     }
     const db = loadLocalDb();
     const idx = db.users.findIndex((u) => String(u._id) === String(id));
@@ -85,18 +89,30 @@ const users = {
     const current = db.users[idx];
     const merged = {
       ...current,
-      ...updates,
-      location: updates.location ? { ...current.location, ...updates.location } : current.location,
-      budget: updates.budget ? { ...current.budget, ...updates.budget } : current.budget,
-      lifestyle: updates.lifestyle ? { ...current.lifestyle, ...updates.lifestyle } : current.lifestyle,
-      verification: updates.verification
-        ? { ...current.verification, ...updates.verification }
+      ...nextUpdates,
+      location: nextUpdates.location ? { ...current.location, ...nextUpdates.location } : current.location,
+      budget: nextUpdates.budget ? { ...current.budget, ...nextUpdates.budget } : current.budget,
+      lifestyle: nextUpdates.lifestyle ? { ...current.lifestyle, ...nextUpdates.lifestyle } : current.lifestyle,
+      verification: nextUpdates.verification
+        ? { ...current.verification, ...nextUpdates.verification }
         : current.verification,
       updatedAt: new Date().toISOString(),
     };
     db.users[idx] = merged;
     saveLocalDb(db);
     return merged;
+  },
+
+  async deleteById(id) {
+    if (isMongo()) {
+      return User.findByIdAndDelete(id);
+    }
+    const db = loadLocalDb();
+    const idx = db.users.findIndex((u) => String(u._id) === String(id));
+    if (idx === -1) return null;
+    const [removed] = db.users.splice(idx, 1);
+    saveLocalDb(db);
+    return removed;
   },
 
   async comparePassword(user, candidate) {

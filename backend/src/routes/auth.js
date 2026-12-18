@@ -28,7 +28,7 @@ router.post('/register', async (req, res) => {
     }
 
     const existing = await store.users.findByEmail(email);
-    if (existing) {
+    if (existing && existing.emailVerified !== false) {
       return res.status(409).json({ message: 'An account with this email already exists.' });
     }
 
@@ -42,11 +42,9 @@ router.post('/register', async (req, res) => {
       attempts: 0,
     };
 
-    const created = await store.users.create({
+    const userPayload = {
       name: String(name).trim(),
-      email,
       password,
-      role: 'user',
       emailVerified: false,
       emailOtp,
       location: { city: city ? String(city).trim() : '', area: '' },
@@ -54,13 +52,31 @@ router.post('/register', async (req, res) => {
         min: Number.isFinite(parsedMin) ? parsedMin : 500,
         max: Number.isFinite(parsedMax) ? parsedMax : 1500,
       },
-    });
+    };
 
-    await sendOtpEmail({ to: created.email, name: created.name, otp });
+    const userRecord = existing
+      ? await store.users.updateById(existing._id, userPayload)
+      : await store.users.create({
+          ...userPayload,
+          email,
+          role: 'user',
+        });
 
-    return res.status(201).json({
+    try {
+      await sendOtpEmail({ to: userRecord.email, name: userRecord.name, otp });
+    } catch (mailErr) {
+      if (!existing && userRecord?._id) {
+        await store.users.deleteById(userRecord._id).catch(() => {});
+      }
+      console.error('Register OTP email error:', mailErr);
+      return res.status(502).json({
+        message: 'Could not send verification email. Please check email settings or try again.',
+      });
+    }
+
+    return res.status(existing ? 200 : 201).json({
       requiresVerification: true,
-      email: created.email,
+      email: userRecord.email,
       message: 'Verification code sent to your email.',
     });
   } catch (err) {
