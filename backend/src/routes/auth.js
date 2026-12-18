@@ -9,6 +9,37 @@ const router = express.Router();
 const OTP_TTL_MS = 10 * 60 * 1000;
 const MAX_OTP_ATTEMPTS = 5;
 
+// Hold unverified registrations in memory so nothing is persisted to the DB until OTP verification succeeds.
+const pendingRegistrations = new Map();
+
+function normalizeEmail(email) {
+  return String(email || '').toLowerCase().trim();
+}
+
+function purgeExpiredPending() {
+  const now = Date.now();
+  for (const [key, entry] of pendingRegistrations.entries()) {
+    if (!entry || entry.expiresAt <= now) {
+      pendingRegistrations.delete(key);
+    }
+  }
+}
+
+function formatMailErrorMessage(err) {
+  const code = String(err?.code || '').toUpperCase();
+  const msg = String(err?.message || '');
+  if (code === 'EAUTH' || err?.responseCode === 535) {
+    return 'Could not send verification email: SMTP authentication failed. Check email credentials.';
+  }
+  if (['ETIMEDOUT', 'ECONNREFUSED', 'ENETUNREACH', 'EHOSTUNREACH', 'ESOCKET'].includes(code) || /timeout/i.test(msg)) {
+    return 'Could not send verification email: SMTP connection blocked or timed out. Use BREVO_API_KEY, RESEND_API_KEY, or SMTP port 2525.';
+  }
+  if (msg.includes('No email provider configured')) {
+    return 'Could not send verification email: No email provider is configured on the server.';
+  }
+  return 'Could not send verification email. Please check email settings or try again.';
+}
+
 function signToken(user) {
   return jwt.sign(
     { id: String(user._id), role: user.role },
@@ -20,63 +51,64 @@ function signToken(user) {
 router.post('/register', async (req, res) => {
   try {
     const { name, email, password, city, minBudget, maxBudget } = req.body;
-    if (!name || !email || !password) {
+    const normalizedEmail = normalizeEmail(email);
+    const trimmedName = String(name || '').trim();
+
+    if (!trimmedName || !normalizedEmail || !password) {
       return res.status(400).json({ message: 'Name, email, and password are required.' });
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail)) {
+      return res.status(400).json({ message: 'Please enter a valid email address.' });
     }
     if (String(password).length < 6) {
       return res.status(400).json({ message: 'Password must be at least 6 characters.' });
     }
 
-    const existing = await store.users.findByEmail(email);
+    purgeExpiredPending();
+
+    const existing = await store.users.findByEmail(normalizedEmail);
     if (existing && existing.emailVerified !== false) {
       return res.status(409).json({ message: 'An account with this email already exists.' });
+    }
+    if (existing && existing.emailVerified === false) {
+      await store.users.deleteById(existing._id).catch(() => {});
     }
 
     const parsedMin = minBudget !== undefined && minBudget !== '' ? Math.max(0, Number(minBudget)) : 500;
     const parsedMax = maxBudget !== undefined && maxBudget !== '' ? Math.max(parsedMin, Number(maxBudget)) : Math.max(1500, parsedMin);
 
     const otp = generateOtp();
-    const emailOtp = {
+    const pendingEntry = {
+      userData: {
+        name: trimmedName,
+        email: normalizedEmail,
+        password: String(password),
+        role: 'user',
+        location: { city: city ? String(city).trim() : '', area: '' },
+        budget: {
+          min: Number.isFinite(parsedMin) ? parsedMin : 500,
+          max: Number.isFinite(parsedMax) ? parsedMax : 1500,
+        },
+      },
       codeHash: hashOtp(otp),
-      expiresAt: new Date(Date.now() + OTP_TTL_MS),
+      expiresAt: Date.now() + OTP_TTL_MS,
       attempts: 0,
     };
 
-    const userPayload = {
-      name: String(name).trim(),
-      password,
-      emailVerified: false,
-      emailOtp,
-      location: { city: city ? String(city).trim() : '', area: '' },
-      budget: {
-        min: Number.isFinite(parsedMin) ? parsedMin : 500,
-        max: Number.isFinite(parsedMax) ? parsedMax : 1500,
-      },
-    };
-
-    const userRecord = existing
-      ? await store.users.updateById(existing._id, userPayload)
-      : await store.users.create({
-          ...userPayload,
-          email,
-          role: 'user',
-        });
-
     try {
-      await sendOtpEmail({ to: userRecord.email, name: userRecord.name, otp });
+      await sendOtpEmail({ to: normalizedEmail, name: trimmedName, otp });
     } catch (mailErr) {
-      if (!existing && userRecord?._id) {
-        await store.users.deleteById(userRecord._id).catch(() => {});
-      }
       console.error('Register OTP email error:', mailErr);
       return res.status(502).json({
-        message: 'Could not send verification email. Please check email settings or try again.',
+        message: formatMailErrorMessage(mailErr),
       });
     }
 
-    return res.status(existing ? 200 : 201).json({
+    pendingRegistrations.set(normalizedEmail, pendingEntry);
+
+    return res.status(200).json({
       requiresVerification: true,
-      email: userRecord.email,
+      email: normalizedEmail,
       message: 'Verification code sent to your email.',
     });
   } catch (err) {
@@ -88,22 +120,59 @@ router.post('/register', async (req, res) => {
 router.post('/verify-email', async (req, res) => {
   try {
     const { email, otp } = req.body;
-    if (!email || !otp) {
+    const normalizedEmail = normalizeEmail(email);
+    if (!normalizedEmail || !otp) {
       return res.status(400).json({ message: 'Email and 6-digit verification code are required.' });
     }
 
-    const found = await store.users.findByEmail(email);
-    if (!found) {
-      return res.status(404).json({ message: 'Account not found.' });
-    }
+    purgeExpiredPending();
+    const pending = pendingRegistrations.get(normalizedEmail);
 
-    if (found.emailVerified !== false) {
-      const user = sanitizeUser(found);
-      return res.json({
-        token: signToken(user),
+    if (pending) {
+      if ((pending.attempts || 0) >= MAX_OTP_ATTEMPTS) {
+        return res.status(429).json({ message: 'Too many invalid attempts. Please request a new code.' });
+      }
+      if (pending.expiresAt < Date.now()) {
+        pendingRegistrations.delete(normalizedEmail);
+        return res.status(400).json({ message: 'Verification code has expired. Please register again.' });
+      }
+      if (hashOtp(otp) !== pending.codeHash) {
+        pending.attempts = (pending.attempts || 0) + 1;
+        return res.status(400).json({ message: 'Invalid verification code.' });
+      }
+
+      const existing = await store.users.findByEmail(normalizedEmail);
+      if (existing && existing.emailVerified !== false) {
+        pendingRegistrations.delete(normalizedEmail);
+        return res.status(409).json({ message: 'An account with this email already exists.' });
+      }
+      if (existing && existing.emailVerified === false) {
+        await store.users.deleteById(existing._id).catch(() => {});
+      }
+
+      const created = await store.users.create({
+        ...pending.userData,
+        emailVerified: true,
+        emailOtp: { codeHash: '', expiresAt: null, attempts: 0 },
+      });
+      pendingRegistrations.delete(normalizedEmail);
+
+      const user = sanitizeUser(created);
+      const token = signToken(user);
+      return res.status(201).json({
+        token,
         user,
         profileCompletion: calculateProfileCompletion(user),
       });
+    }
+
+    const found = await store.users.findByEmail(normalizedEmail);
+    if (!found) {
+      return res.status(404).json({ message: 'No pending registration found. Please register again.' });
+    }
+
+    if (found.emailVerified !== false) {
+      return res.status(400).json({ message: 'Email is already verified. Please sign in.' });
     }
 
     const otpState = found.emailOtp || {};
@@ -146,14 +215,35 @@ router.post('/verify-email', async (req, res) => {
 
 router.post('/resend-otp', async (req, res) => {
   try {
-    const { email } = req.body;
-    if (!email) {
+    const normalizedEmail = normalizeEmail(req.body?.email);
+    if (!normalizedEmail) {
       return res.status(400).json({ message: 'Email is required.' });
     }
 
-    const found = await store.users.findByEmail(email);
+    purgeExpiredPending();
+    const pending = pendingRegistrations.get(normalizedEmail);
+
+    if (pending) {
+      const otp = generateOtp();
+      try {
+        await sendOtpEmail({ to: normalizedEmail, name: pending.userData.name, otp });
+      } catch (mailErr) {
+        console.error('Resend OTP email error:', mailErr);
+        return res.status(502).json({ message: formatMailErrorMessage(mailErr) });
+      }
+
+      pending.codeHash = hashOtp(otp);
+      pending.expiresAt = Date.now() + OTP_TTL_MS;
+      pending.attempts = 0;
+
+      return res.json({
+        message: 'A new verification code has been sent to your email.',
+      });
+    }
+
+    const found = await store.users.findByEmail(normalizedEmail);
     if (!found) {
-      return res.status(404).json({ message: 'Account not found.' });
+      return res.status(404).json({ message: 'No pending registration found. Please register again.' });
     }
 
     if (found.emailVerified !== false) {
@@ -161,6 +251,13 @@ router.post('/resend-otp', async (req, res) => {
     }
 
     const otp = generateOtp();
+    try {
+      await sendOtpEmail({ to: found.email, name: found.name, otp });
+    } catch (mailErr) {
+      console.error('Resend OTP email error:', mailErr);
+      return res.status(502).json({ message: formatMailErrorMessage(mailErr) });
+    }
+
     await store.users.updateById(found._id, {
       emailOtp: {
         codeHash: hashOtp(otp),
@@ -169,7 +266,6 @@ router.post('/resend-otp', async (req, res) => {
       },
     });
 
-    await sendOtpEmail({ to: found.email, name: found.name, otp });
     return res.json({
       message: 'A new verification code has been sent to your email.',
     });

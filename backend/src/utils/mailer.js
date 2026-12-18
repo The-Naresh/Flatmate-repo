@@ -8,6 +8,44 @@ function hashOtp(otp) {
   return crypto.createHash('sha256').update(String(otp).trim()).digest('hex');
 }
 
+function parseFromAddress(fromRaw) {
+  const match = String(fromRaw || '').match(/^\s*(?:"?([^"<]+?)"?\s*)?<([^>]+)>\s*$/);
+  if (match) {
+    return {
+      name: (match[1] || 'NestMate').trim(),
+      email: match[2].trim(),
+    };
+  }
+  return {
+    name: 'NestMate',
+    email: String(fromRaw || '').trim(),
+  };
+}
+
+function isTransientSmtpNetworkError(err) {
+  const code = String(err?.code || '').toUpperCase();
+  const msg = String(err?.message || '').toLowerCase();
+  return (
+    ['ETIMEDOUT', 'ECONNREFUSED', 'ENETUNREACH', 'EHOSTUNREACH', 'ECONNRESET', 'ESOCKET'].includes(code) ||
+    msg.includes('timeout') ||
+    msg.includes('timed out')
+  );
+}
+
+async function sendViaSmtp({ host, port, user, pass, from, to, subject, html }) {
+  const nodemailer = require('nodemailer');
+  const transporter = nodemailer.createTransport({
+    host,
+    port,
+    secure: port === 465,
+    connectionTimeout: 8000,
+    greetingTimeout: 8000,
+    socketTimeout: 12000,
+    auth: { user, pass },
+  });
+  await transporter.sendMail({ from, to, subject, html });
+}
+
 async function sendOtpEmail({ to, name, otp }) {
   const from =
     process.env.EMAIL_FROM ||
@@ -28,20 +66,27 @@ async function sendOtpEmail({ to, name, otp }) {
     </div>
   `;
 
-  if (process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS) {
-    const nodemailer = require('nodemailer');
-    const port = Number(process.env.SMTP_PORT || 587);
-    const transporter = nodemailer.createTransport({
-      host: process.env.SMTP_HOST,
-      port,
-      secure: port === 465,
-      auth: {
-        user: process.env.SMTP_USER,
-        pass: process.env.SMTP_PASS,
+  if (process.env.BREVO_API_KEY) {
+    const sender = parseFromAddress(from);
+    const res = await fetch('https://api.brevo.com/v3/smtp/email', {
+      method: 'POST',
+      headers: {
+        'api-key': process.env.BREVO_API_KEY,
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
       },
+      body: JSON.stringify({
+        sender,
+        to: [{ email: to, name: name || to }],
+        subject,
+        htmlContent: html,
+      }),
     });
-    await transporter.sendMail({ from, to, subject, html });
-    return { delivered: true, channel: 'smtp' };
+    if (!res.ok) {
+      const errText = await res.text();
+      throw new Error(`Brevo API delivery failed (${res.status}): ${errText}`);
+    }
+    return { delivered: true, channel: 'brevo-api' };
   }
 
   if (process.env.RESEND_API_KEY) {
@@ -55,9 +100,31 @@ async function sendOtpEmail({ to, name, otp }) {
     });
     if (!res.ok) {
       const errText = await res.text();
-      throw new Error(`Email delivery failed (${res.status}): ${errText}`);
+      throw new Error(`Resend delivery failed (${res.status}): ${errText}`);
     }
     return { delivered: true, channel: 'resend' };
+  }
+
+  if (process.env.SMTP_HOST && process.env.SMTP_USER && process.env.SMTP_PASS) {
+    const host = process.env.SMTP_HOST;
+    const port = Number(process.env.SMTP_PORT || 587);
+    const user = process.env.SMTP_USER;
+    const pass = process.env.SMTP_PASS;
+    try {
+      await sendViaSmtp({ host, port, user, pass, from, to, subject, html });
+      return { delivered: true, channel: 'smtp' };
+    } catch (err) {
+      // Cloud hosts like Render free tier block ports 25/465/587; Brevo also accepts SMTP on 2525.
+      if (host.includes('brevo.com') && port !== 2525 && isTransientSmtpNetworkError(err)) {
+        await sendViaSmtp({ host, port: 2525, user, pass, from, to, subject, html });
+        return { delivered: true, channel: 'smtp-2525' };
+      }
+      throw err;
+    }
+  }
+
+  if (process.env.NODE_ENV === 'production') {
+    throw new Error('No email provider configured (set BREVO_API_KEY, RESEND_API_KEY, or SMTP_*).');
   }
 
   console.log(`[NestMate OTP] Verification code for ${to}: ${otp}`);
