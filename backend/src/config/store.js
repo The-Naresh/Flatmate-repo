@@ -59,6 +59,8 @@ const users = {
         pets: data.lifestyle?.pets || 'Pet Friendly',
       },
       lookingForFlatmate: data.lookingForFlatmate ?? true,
+      emailVerified: data.emailVerified ?? true,
+      emailOtp: data.emailOtp || null,
       verification: {
         status: 'unverified',
         documentType: '',

@@ -74,7 +74,13 @@ export async function apiFetch<T = unknown>(
 
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
-    throw new Error(data.message || `Request failed (${res.status})`);
+    const err = new Error(data.message || `Request failed (${res.status})`) as Error & {
+      requiresVerification?: boolean;
+      email?: string;
+    };
+    if (data.requiresVerification) err.requiresVerification = true;
+    if (data.email) err.email = data.email;
+    throw err;
   }
   return data as T;
 }

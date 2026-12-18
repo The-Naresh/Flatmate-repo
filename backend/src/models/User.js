@@ -46,6 +46,12 @@ const userSchema = new mongoose.Schema(
     },
     lifestyle: { type: lifestyleSchema, default: () => ({}) },
     lookingForFlatmate: { type: Boolean, default: true },
+    emailVerified: { type: Boolean, default: true },
+    emailOtp: {
+      codeHash: { type: String, default: '' },
+      expiresAt: { type: Date },
+      attempts: { type: Number, default: 0 },
+    },
     verification: {
       status: {
         type: String,

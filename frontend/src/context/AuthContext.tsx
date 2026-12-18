@@ -5,6 +5,13 @@ import { useRouter } from 'next/navigation';
 import { apiFetch, getStoredToken, setStoredToken } from '@/lib/api';
 import { ProfileCompletion, User } from '@/lib/types';
 
+interface RegisterResult {
+  requiresVerification?: boolean;
+  email?: string;
+  message?: string;
+  devOtp?: string;
+}
+
 interface AuthContextValue {
   user: User | null;
   profileCompletion: ProfileCompletion | null;
@@ -17,7 +24,9 @@ interface AuthContextValue {
     city?: string;
     minBudget?: number;
     maxBudget?: number;
-  }) => Promise<void>;
+  }) => Promise<RegisterResult>;
+  verifyEmailOtp: (email: string, otp: string) => Promise<void>;
+  resendEmailOtp: (email: string) => Promise<{ message: string; devOtp?: string }>;
   logout: () => void;
   refreshUser: () => Promise<void>;
   setAuthState: (user: User, completion?: ProfileCompletion) => void;
@@ -77,18 +86,42 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     city?: string;
     minBudget?: number;
     maxBudget?: number;
-  }) => {
+  }): Promise<RegisterResult> => {
+    const data = await apiFetch<
+      RegisterResult & { token?: string; user?: User; profileCompletion?: ProfileCompletion }
+    >('/api/auth/register', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    });
+
+    if (data.token && data.user) {
+      setStoredToken(data.token);
+      setUser(data.user);
+      if (data.profileCompletion) setProfileCompletion(data.profileCompletion);
+      router.push('/dashboard');
+    }
+    return data;
+  };
+
+  const verifyEmailOtp = async (email: string, otp: string) => {
     const data = await apiFetch<{ token: string; user: User; profileCompletion: ProfileCompletion }>(
-      '/api/auth/register',
+      '/api/auth/verify-email',
       {
         method: 'POST',
-        body: JSON.stringify(payload),
+        body: JSON.stringify({ email, otp }),
       }
     );
     setStoredToken(data.token);
     setUser(data.user);
     setProfileCompletion(data.profileCompletion);
     router.push('/dashboard');
+  };
+
+  const resendEmailOtp = async (email: string) => {
+    return apiFetch<{ message: string; devOtp?: string }>('/api/auth/resend-otp', {
+      method: 'POST',
+      body: JSON.stringify({ email }),
+    });
   };
 
   const logout = () => {
@@ -111,6 +144,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         loading,
         login,
         register,
+        verifyEmailOtp,
+        resendEmailOtp,
         logout,
         refreshUser,
         setAuthState,
