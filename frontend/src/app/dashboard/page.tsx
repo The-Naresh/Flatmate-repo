@@ -207,7 +207,7 @@ export default function DashboardPage() {
               </Link>
 
               <Link
-                href="/post-room"
+                href="/my-listings?tab=add"
                 className="group rounded-2xl bg-white p-4 border border-slate-200/80 hover:border-brand-300 hover:shadow-sm transition flex items-center gap-3.5"
               >
                 <div className="h-11 w-11 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center group-hover:bg-amber-600 group-hover:text-white transition">

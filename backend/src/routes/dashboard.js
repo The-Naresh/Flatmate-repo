@@ -56,7 +56,29 @@ router.get('/', requireAuth, async (req, res) => {
       .sort((a, b) => b.compatibilityScore - a.compatibilityScore)
       .slice(0, 4);
 
-    const recentRooms = allRooms.filter((r) => r.isAvailable !== false).slice(0, 4);
+    const approvedRoomIds = new Set(
+      userMatches
+        .filter((m) => m.type === 'room' && m.status === 'mutual' && m.targetRoom)
+        .map((m) => String(m.targetRoom?._id || m.targetRoom))
+    );
+
+    const recentRooms = allRooms
+      .filter((r) => r.isAvailable !== false)
+      .slice(0, 4)
+      .map((r) => {
+        const plain = typeof r.toObject === 'function' ? r.toObject() : { ...r };
+        const ownerObj = plain.owner && typeof plain.owner === 'object' ? { ...plain.owner } : plain.owner;
+        const ownerId = String(ownerObj?._id || ownerObj || '');
+        const isApproved =
+          ownerId === String(currentUser._id) ||
+          currentUser.role === 'admin' ||
+          approvedRoomIds.has(String(plain._id));
+        if (ownerObj && typeof ownerObj === 'object' && !isApproved) {
+          delete ownerObj.email;
+          delete ownerObj.phone;
+        }
+        return { ...plain, owner: ownerObj };
+      });
 
     const profileCompletion = calculateProfileCompletion(currentUser);
 

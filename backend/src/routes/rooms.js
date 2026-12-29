@@ -4,28 +4,67 @@ const { requireAuth } = require('../middleware/auth');
 
 const router = express.Router();
 
+function buildRoomInquiryMap(userMatches, currentUserId) {
+  const map = new Map();
+  for (const m of userMatches) {
+    if (m.type !== 'room' || !m.targetRoom) continue;
+    const fromId = String(m.fromUser?._id || m.fromUser);
+    if (fromId !== String(currentUserId)) continue;
+    const roomId = String(m.targetRoom?._id || m.targetRoom);
+    map.set(roomId, m.status || 'interested');
+  }
+  return map;
+}
+
+function sanitizeRoomForViewer(room, viewerId, viewerRole, inquiryMap) {
+  const plain = typeof room.toObject === 'function' ? room.toObject() : { ...room };
+  const ownerObj = plain.owner && typeof plain.owner === 'object' ? { ...plain.owner } : plain.owner;
+  const ownerId = String(ownerObj?._id || ownerObj || '');
+  const isOwnerOrAdmin = ownerId === String(viewerId) || viewerRole === 'admin';
+  const inquiryStatus = inquiryMap ? inquiryMap.get(String(plain._id)) || 'none' : 'none';
+  const isApproved = isOwnerOrAdmin || inquiryStatus === 'mutual';
+
+  if (ownerObj && typeof ownerObj === 'object' && !isApproved) {
+    delete ownerObj.email;
+    delete ownerObj.phone;
+  }
+
+  return {
+    ...plain,
+    owner: ownerObj,
+    inquiryStatus,
+    contactApproved: isApproved,
+  };
+}
+
 router.get('/', requireAuth, async (req, res) => {
   try {
     const { location, minRent, maxRent, roomType, availableOnly } = req.query;
-    const allRooms = await store.rooms.findAll({ status: 'active' });
+    const [allRooms, userMatches] = await Promise.all([
+      store.rooms.findAll({ status: 'active' }),
+      store.matches.findForUser(req.user._id),
+    ]);
 
+    const inquiryMap = buildRoomInquiryMap(userMatches, req.user._id);
     const locQuery = (location || '').trim().toLowerCase();
     const minR = minRent ? Number(minRent) : null;
     const maxR = maxRent ? Number(maxRent) : null;
 
-    const filtered = allRooms.filter((r) => {
-      if (availableOnly === 'true' && r.isAvailable === false) return false;
-      if (locQuery) {
-        const city = (r.location?.city || '').toLowerCase();
-        const area = (r.location?.area || '').toLowerCase();
-        const address = (r.location?.address || '').toLowerCase();
-        if (!city.includes(locQuery) && !area.includes(locQuery) && !address.includes(locQuery)) return false;
-      }
-      if (minR !== null && Number(r.rent) < minR) return false;
-      if (maxR !== null && Number(r.rent) > maxR) return false;
-      if (roomType && r.roomType !== roomType) return false;
-      return true;
-    });
+    const filtered = allRooms
+      .filter((r) => {
+        if (availableOnly === 'true' && r.isAvailable === false) return false;
+        if (locQuery) {
+          const city = (r.location?.city || '').toLowerCase();
+          const area = (r.location?.area || '').toLowerCase();
+          const address = (r.location?.address || '').toLowerCase();
+          if (!city.includes(locQuery) && !area.includes(locQuery) && !address.includes(locQuery)) return false;
+        }
+        if (minR !== null && Number(r.rent) < minR) return false;
+        if (maxR !== null && Number(r.rent) > maxR) return false;
+        if (roomType && r.roomType !== roomType) return false;
+        return true;
+      })
+      .map((r) => sanitizeRoomForViewer(r, req.user._id, req.user.role, inquiryMap));
 
     return res.json({ rooms: filtered });
   } catch (err) {
@@ -44,13 +83,86 @@ router.get('/mine', requireAuth, async (req, res) => {
   }
 });
 
+router.get('/inquiries', requireAuth, async (req, res) => {
+  try {
+    const userMatches = await store.matches.findForUser(req.user._id);
+    const inquiries = userMatches
+      .filter((m) => m.type === 'room' && String(m.toUser?._id || m.toUser) === String(req.user._id))
+      .map((m) => {
+        const plain = typeof m.toObject === 'function' ? m.toObject() : { ...m };
+        if (plain.status !== 'mutual' && plain.fromUser && typeof plain.fromUser === 'object') {
+          delete plain.fromUser.email;
+          delete plain.fromUser.phone;
+        }
+        return plain;
+      });
+    return res.json({ inquiries });
+  } catch (err) {
+    console.error('Get room inquiries error:', err);
+    return res.status(500).json({ message: 'Failed to load room inquiries.' });
+  }
+});
+
+router.get('/sent', requireAuth, async (req, res) => {
+  try {
+    const userMatches = await store.matches.findForUser(req.user._id);
+    const sent = userMatches
+      .filter((m) => m.type === 'room' && String(m.fromUser?._id || m.fromUser) === String(req.user._id))
+      .map((m) => {
+        const plain = typeof m.toObject === 'function' ? m.toObject() : { ...m };
+        if (plain.status !== 'mutual' && plain.toUser && typeof plain.toUser === 'object') {
+          delete plain.toUser.email;
+          delete plain.toUser.phone;
+        }
+        return plain;
+      });
+    return res.json({ sent });
+  } catch (err) {
+    console.error('Get sent room inquiries error:', err);
+    return res.status(500).json({ message: 'Failed to load sent requests.' });
+  }
+});
+
+router.patch('/inquiries/:matchId', requireAuth, async (req, res) => {
+  try {
+    const { action } = req.body || {};
+    if (!['approve', 'decline'].includes(action)) {
+      return res.status(400).json({ message: "Action must be 'approve' or 'decline'." });
+    }
+
+    const match = await store.matches.findById(req.params.matchId);
+    if (!match || match.type !== 'room') {
+      return res.status(404).json({ message: 'Room inquiry not found.' });
+    }
+
+    const toUserId = String(match.toUser?._id || match.toUser);
+    if (toUserId !== String(req.user._id) && req.user.role !== 'admin') {
+      return res.status(403).json({ message: 'Only the room owner can respond to this inquiry.' });
+    }
+
+    const nextStatus = action === 'approve' ? 'mutual' : 'declined';
+    await store.matches.updateStatus(match._id, nextStatus);
+    return res.json({
+      status: nextStatus,
+      message: action === 'approve' ? 'Approved! You can now share contact details.' : 'Inquiry declined.',
+    });
+  } catch (err) {
+    console.error('Update room inquiry error:', err);
+    return res.status(500).json({ message: 'Failed to update inquiry.' });
+  }
+});
+
 router.get('/:id', requireAuth, async (req, res) => {
   try {
-    const room = await store.rooms.findById(req.params.id);
+    const [room, userMatches] = await Promise.all([
+      store.rooms.findById(req.params.id),
+      store.matches.findForUser(req.user._id),
+    ]);
     if (!room) {
       return res.status(404).json({ message: 'Room listing not found.' });
     }
-    return res.json({ room });
+    const inquiryMap = buildRoomInquiryMap(userMatches, req.user._id);
+    return res.json({ room: sanitizeRoomForViewer(room, req.user._id, req.user.role, inquiryMap) });
   } catch (err) {
     console.error('Get room detail error:', err);
     return res.status(500).json({ message: 'Failed to load room details.' });

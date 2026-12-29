@@ -50,12 +50,14 @@ export interface FlatmateCandidate extends User {
   interestStatus: 'none' | 'sent' | 'received' | 'mutual';
 }
 
+export type RoomInquiryStatus = 'none' | 'interested' | 'mutual' | 'declined';
+
 export interface RoomListing {
   _id: string;
   owner: {
     _id: string;
     name: string;
-    email: string;
+    email?: string;
     avatar?: string;
     phone?: string;
     verification?: { status: VerificationStatus };
@@ -72,5 +74,39 @@ export interface RoomListing {
   availableFrom?: string;
   isAvailable: boolean;
   status: 'active' | 'inactive';
+  inquiryStatus?: RoomInquiryStatus;
+  contactApproved?: boolean;
+  createdAt?: string;
+}
+
+export interface RoomInquiry {
+  _id: string;
+  fromUser: {
+    _id: string;
+    name: string;
+    avatar?: string;
+    location?: LocationInfo;
+    verification?: { status: VerificationStatus };
+    email?: string;
+    phone?: string;
+  };
+  toUser?: {
+    _id: string;
+    name: string;
+    avatar?: string;
+    location?: LocationInfo;
+    verification?: { status: VerificationStatus };
+    email?: string;
+    phone?: string;
+  };
+  targetRoom: {
+    _id: string;
+    title: string;
+    rent: number;
+    location?: LocationInfo;
+    photos?: string[];
+  } | null;
+  status: 'interested' | 'mutual' | 'declined';
+  message?: string;
   createdAt?: string;
 }

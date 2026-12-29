@@ -75,7 +75,21 @@ router.get('/', requireAuth, async (req, res) => {
 router.get('/matches', requireAuth, async (req, res) => {
   try {
     const items = await store.matches.findForUser(req.user._id);
-    return res.json({ matches: items });
+    const safe = items.map((m) => {
+      const plain = typeof m.toObject === 'function' ? m.toObject() : { ...m };
+      if (plain.status !== 'mutual') {
+        if (plain.fromUser && typeof plain.fromUser === 'object') {
+          delete plain.fromUser.email;
+          delete plain.fromUser.phone;
+        }
+        if (plain.toUser && typeof plain.toUser === 'object') {
+          delete plain.toUser.email;
+          delete plain.toUser.phone;
+        }
+      }
+      return plain;
+    });
+    return res.json({ matches: safe });
   } catch (err) {
     console.error('Matches error:', err);
     return res.status(500).json({ message: 'Failed to load matches.' });

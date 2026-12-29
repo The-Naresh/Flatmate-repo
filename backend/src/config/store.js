@@ -255,11 +255,22 @@ const rooms = {
 };
 
 const matches = {
+  async findById(id) {
+    if (isMongo()) {
+      return Match.findById(id)
+        .populate('fromUser', 'name avatar location verification email phone')
+        .populate('toUser', 'name avatar location verification email phone')
+        .populate('targetRoom', 'title rent location photos');
+    }
+    const db = loadLocalDb();
+    return db.matches.find((m) => String(m._id) === String(id)) || null;
+  },
+
   async findForUser(userId) {
     if (isMongo()) {
       return Match.find({ $or: [{ fromUser: userId }, { toUser: userId }] })
-        .populate('fromUser', 'name avatar location verification')
-        .populate('toUser', 'name avatar location verification')
+        .populate('fromUser', 'name avatar location verification email phone')
+        .populate('toUser', 'name avatar location verification email phone')
         .populate('targetRoom', 'title rent location photos')
         .sort({ createdAt: -1 });
     }
@@ -276,10 +287,26 @@ const matches = {
         return {
           ...m,
           fromUser: from
-            ? { _id: from._id, name: from.name, avatar: from.avatar, location: from.location, verification: from.verification }
+            ? {
+                _id: from._id,
+                name: from.name,
+                avatar: from.avatar,
+                location: from.location,
+                verification: from.verification,
+                email: from.email,
+                phone: from.phone,
+              }
             : m.fromUser,
           toUser: to
-            ? { _id: to._id, name: to.name, avatar: to.avatar, location: to.location, verification: to.verification }
+            ? {
+                _id: to._id,
+                name: to.name,
+                avatar: to.avatar,
+                location: to.location,
+                verification: to.verification,
+                email: to.email,
+                phone: to.phone,
+              }
             : m.toUser,
           targetRoom: room
             ? { _id: room._id, title: room.title, rent: room.rent, location: room.location, photos: room.photos }

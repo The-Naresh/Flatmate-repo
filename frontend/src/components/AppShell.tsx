@@ -13,6 +13,7 @@ import {
   Menu,
   X,
   Home,
+  Building2,
 } from 'lucide-react';
 import { useAuth } from '@/context/AuthContext';
 import VerificationBadge from '@/components/VerificationBadge';
@@ -20,7 +21,8 @@ import VerificationBadge from '@/components/VerificationBadge';
 const PAGE_TITLES: Record<string, string> = {
   '/dashboard': 'Dashboard',
   '/find': 'Find Flatmates & Rooms',
-  '/post-room': 'Post a Room',
+  '/my-listings': 'My Listings',
+  '/post-room': 'My Listings',
   '/profile': 'My Profile',
   '/admin': 'Admin Panel',
 };
@@ -51,7 +53,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   const navItems = [
     { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
     { href: '/find', label: 'Find', icon: Search },
-    { href: '/post-room', label: 'Post a Room', icon: PlusSquare },
+    { href: '/my-listings', label: 'My Listings', icon: Building2 },
     { href: '/profile', label: 'My Profile', icon: UserCircle },
     ...(user.role === 'admin'
       ? [{ href: '/admin', label: 'Admin Panel', icon: ShieldCheck }]
@@ -186,7 +188,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
               Explore Matches & Rooms
             </Link>
             <Link
-              href="/post-room"
+              href="/my-listings?tab=add"
               className="inline-flex items-center gap-1.5 rounded-xl bg-gradient-to-r from-brand-600 to-brand-700 px-3.5 py-1.5 text-xs font-semibold text-white hover:from-brand-700 hover:to-brand-800 shadow-sm shadow-brand-600/20 transition"
             >
               <PlusSquare className="h-3.5 w-3.5" />

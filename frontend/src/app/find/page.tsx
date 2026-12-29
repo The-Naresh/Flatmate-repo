@@ -17,19 +17,23 @@ import {
   ChevronLeft,
   ChevronRight,
   SlidersHorizontal,
+  Lock,
+  Send,
 } from 'lucide-react';
 import AppShell from '@/components/AppShell';
 import VerificationBadge from '@/components/VerificationBadge';
 import LocationMapPreview from '@/components/LocationMapPreview';
 import { apiFetch } from '@/lib/api';
-import { FlatmateCandidate, RoomListing } from '@/lib/types';
+import { FlatmateCandidate, RoomInquiry, RoomListing } from '@/lib/types';
 
 function FindContent() {
   const searchParams = useSearchParams();
-  const initialTab = searchParams.get('tab') === 'room' ? 'room' : 'flatmate';
+  const tabParam = searchParams.get('tab');
+  const initialTab: 'flatmate' | 'room' | 'requests' =
+    tabParam === 'room' ? 'room' : tabParam === 'requests' ? 'requests' : 'flatmate';
   const initialRoomId = searchParams.get('roomId');
 
-  const [activeTab, setActiveTab] = useState<'flatmate' | 'room'>(initialTab);
+  const [activeTab, setActiveTab] = useState<'flatmate' | 'room' | 'requests'>(initialTab);
 
   // Flatmate state
   const [flatmates, setFlatmates] = useState<FlatmateCandidate[]>([]);
@@ -54,11 +58,14 @@ function FindContent() {
   });
   const [selectedRoom, setSelectedRoom] = useState<RoomListing | null>(null);
   const [activePhotoIndex, setActivePhotoIndex] = useState(0);
-  const [roomInquiryStatus, setRoomInquiryStatus] = useState<Record<string, boolean>>({});
+
+  // Sent requests state
+  const [sentRequests, setSentRequests] = useState<RoomInquiry[]>([]);
+  const [loadingSent, setLoadingSent] = useState(true);
 
   useEffect(() => {
     const tabParam = searchParams.get('tab');
-    if (tabParam === 'room' || tabParam === 'flatmate') {
+    if (tabParam === 'room' || tabParam === 'flatmate' || tabParam === 'requests') {
       setActiveTab(tabParam);
     }
   }, [searchParams]);
@@ -110,6 +117,18 @@ function FindContent() {
     }
   }, [roomFilters, initialRoomId]);
 
+  const fetchSentRequests = useCallback(async () => {
+    setLoadingSent(true);
+    try {
+      const res = await apiFetch<{ sent: RoomInquiry[] }>('/api/rooms/sent');
+      setSentRequests(res.sent);
+    } catch (err) {
+      console.error(err);
+    } finally {
+      setLoadingSent(false);
+    }
+  }, []);
+
   useEffect(() => {
     fetchFlatmates();
   }, [fetchFlatmates]);
@@ -117,6 +136,10 @@ function FindContent() {
   useEffect(() => {
     fetchRooms();
   }, [fetchRooms]);
+
+  useEffect(() => {
+    fetchSentRequests();
+  }, [fetchSentRequests]);
 
   const handleExpressInterest = async (flatmateId: string) => {
     try {
@@ -141,7 +164,13 @@ function FindContent() {
         method: 'POST',
         body: JSON.stringify({}),
       });
-      setRoomInquiryStatus((prev) => ({ ...prev, [roomId]: true }));
+      setRooms((prev) =>
+        prev.map((r) => (r._id === roomId ? { ...r, inquiryStatus: 'interested' } : r))
+      );
+      setSelectedRoom((prev) =>
+        prev && prev._id === roomId ? { ...prev, inquiryStatus: 'interested' } : prev
+      );
+      fetchSentRequests();
     } catch (err) {
       alert(err instanceof Error ? err.message : 'Failed to send inquiry.');
     }
@@ -182,6 +211,18 @@ function FindContent() {
           >
             <Building2 className="h-4 w-4" />
             Room
+          </button>
+          <button
+            type="button"
+            onClick={() => setActiveTab('requests')}
+            className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition ${
+              activeTab === 'requests'
+                ? 'bg-white text-brand-700 shadow-sm'
+                : 'text-slate-600 hover:text-slate-900'
+            }`}
+          >
+            <Send className="h-4 w-4" />
+            Requests Sent ({sentRequests.length})
           </button>
         </div>
       </div>
@@ -376,6 +417,102 @@ function FindContent() {
         </div>
       )}
 
+      {/* OPTION 3: REQUESTS SENT */}
+      {activeTab === 'requests' && (
+        <div className="space-y-4">
+          {loadingSent ? (
+            <div className="h-40 rounded-2xl bg-white border border-slate-200/80 animate-pulse" />
+          ) : sentRequests.length === 0 ? (
+            <div className="rounded-2xl bg-white border border-slate-200/80 p-10 text-center space-y-2">
+              <Send className="h-9 w-9 text-slate-300 mx-auto" />
+              <p className="text-sm font-semibold text-slate-800">No requests sent yet</p>
+              <p className="text-xs text-slate-500">
+                Browse rooms and click &ldquo;Request to Contact&rdquo; to track owner approvals here.
+              </p>
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {sentRequests.map((reqItem) => {
+                const owner = reqItem.toUser;
+                const room = reqItem.targetRoom;
+                const approved = reqItem.status === 'mutual';
+                return (
+                  <div
+                    key={reqItem._id}
+                    className="rounded-2xl bg-white border border-slate-200/80 p-4 sm:p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                  >
+                    <div className="flex items-start gap-3.5">
+                      <img
+                        src={
+                          room?.photos?.[0] ||
+                          'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=400&q=80'
+                        }
+                        alt={room?.title || 'Room'}
+                        className="h-16 w-20 rounded-xl object-cover border border-slate-200 shrink-0"
+                      />
+                      <div className="min-w-0">
+                        <h4 className="text-sm font-semibold text-slate-900">
+                          {room?.title || 'Room Listing'}
+                        </h4>
+                        <p className="text-xs text-slate-500 mt-0.5">
+                          Host: <span className="font-medium text-slate-700">{owner?.name || 'Owner'}</span>
+                          {room?.rent ? ` • $${room.rent}/mo` : ''}
+                        </p>
+
+                        {approved && owner ? (
+                          <div className="mt-2 flex flex-wrap items-center gap-3 text-xs">
+                            {owner.email && (
+                              <a
+                                href={`mailto:${owner.email}`}
+                                className="inline-flex items-center gap-1 font-medium text-brand-700 hover:underline"
+                              >
+                                <Mail className="h-3.5 w-3.5" />
+                                {owner.email}
+                              </a>
+                            )}
+                            {owner.phone && (
+                              <a
+                                href={`tel:${owner.phone}`}
+                                className="inline-flex items-center gap-1 font-medium text-brand-700 hover:underline"
+                              >
+                                <Phone className="h-3.5 w-3.5" />
+                                {owner.phone}
+                              </a>
+                            )}
+                          </div>
+                        ) : (
+                          <p className="mt-1.5 inline-flex items-center gap-1 text-xs text-slate-500">
+                            <Lock className="h-3 w-3 text-slate-400" />
+                            Contact details unlock once the owner approves.
+                          </p>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="shrink-0">
+                      {approved ? (
+                        <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200 px-3 py-1 text-xs font-semibold text-emerald-700">
+                          <CheckCircle2 className="h-3.5 w-3.5" />
+                          Approved to Talk
+                        </span>
+                      ) : reqItem.status === 'declined' ? (
+                        <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-500">
+                          Declined
+                        </span>
+                      ) : (
+                        <span className="rounded-full bg-amber-50 border border-amber-200 px-3 py-1 text-xs font-semibold text-amber-800">
+                          Awaiting Owner Approval
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+        </div>
+      )}
+
       {/* OPTION 2: ROOM */}
       {activeTab === 'room' && (
         <div className="space-y-6">
@@ -533,6 +670,102 @@ function FindContent() {
                   </div>
                 </div>
               ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* OPTION 3: REQUESTS SENT */}
+      {activeTab === 'requests' && (
+        <div className="space-y-4">
+          {loadingSent ? (
+            <div className="h-40 rounded-2xl bg-white border border-slate-200/80 animate-pulse" />
+          ) : sentRequests.length === 0 ? (
+            <div className="rounded-2xl bg-white border border-slate-200/80 p-10 text-center space-y-2">
+              <Send className="h-9 w-9 text-slate-300 mx-auto" />
+              <p className="text-sm font-semibold text-slate-800">No requests sent yet</p>
+              <p className="text-xs text-slate-500">
+                Browse rooms and click &ldquo;Request to Contact&rdquo; to track owner approvals here.
+              </p>
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {sentRequests.map((reqItem) => {
+                const owner = reqItem.toUser;
+                const room = reqItem.targetRoom;
+                const approved = reqItem.status === 'mutual';
+                return (
+                  <div
+                    key={reqItem._id}
+                    className="rounded-2xl bg-white border border-slate-200/80 p-4 sm:p-5 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4"
+                  >
+                    <div className="flex items-start gap-3.5">
+                      <img
+                        src={
+                          room?.photos?.[0] ||
+                          'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=400&q=80'
+                        }
+                        alt={room?.title || 'Room'}
+                        className="h-16 w-20 rounded-xl object-cover border border-slate-200 shrink-0"
+                      />
+                      <div className="min-w-0">
+                        <h4 className="text-sm font-semibold text-slate-900">
+                          {room?.title || 'Room Listing'}
+                        </h4>
+                        <p className="text-xs text-slate-500 mt-0.5">
+                          Host: <span className="font-medium text-slate-700">{owner?.name || 'Owner'}</span>
+                          {room?.rent ? ` • $${room.rent}/mo` : ''}
+                        </p>
+
+                        {approved && owner ? (
+                          <div className="mt-2 flex flex-wrap items-center gap-3 text-xs">
+                            {owner.email && (
+                              <a
+                                href={`mailto:${owner.email}`}
+                                className="inline-flex items-center gap-1 font-medium text-brand-700 hover:underline"
+                              >
+                                <Mail className="h-3.5 w-3.5" />
+                                {owner.email}
+                              </a>
+                            )}
+                            {owner.phone && (
+                              <a
+                                href={`tel:${owner.phone}`}
+                                className="inline-flex items-center gap-1 font-medium text-brand-700 hover:underline"
+                              >
+                                <Phone className="h-3.5 w-3.5" />
+                                {owner.phone}
+                              </a>
+                            )}
+                          </div>
+                        ) : (
+                          <p className="mt-1.5 inline-flex items-center gap-1 text-xs text-slate-500">
+                            <Lock className="h-3 w-3 text-slate-400" />
+                            Contact details unlock once the owner approves.
+                          </p>
+                        )}
+                      </div>
+                    </div>
+
+                    <div className="shrink-0">
+                      {approved ? (
+                        <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 border border-emerald-200 px-3 py-1 text-xs font-semibold text-emerald-700">
+                          <CheckCircle2 className="h-3.5 w-3.5" />
+                          Approved to Talk
+                        </span>
+                      ) : reqItem.status === 'declined' ? (
+                        <span className="rounded-full bg-slate-100 px-3 py-1 text-xs font-medium text-slate-500">
+                          Declined
+                        </span>
+                      ) : (
+                        <span className="rounded-full bg-amber-50 border border-amber-200 px-3 py-1 text-xs font-semibold text-amber-800">
+                          Awaiting Owner Approval
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                );
+              })}
             </div>
           )}
         </div>
@@ -764,56 +997,86 @@ function FindContent() {
               <LocationMapPreview location={selectedRoom.location} />
 
               {/* Owner Information */}
-              {selectedRoom.owner && (
-                <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                  <div className="flex items-center gap-3">
-                    <img
-                      src={
-                        selectedRoom.owner.avatar ||
-                        `https://ui-avatars.com/api/?name=${encodeURIComponent(selectedRoom.owner.name)}&background=0f766e&color=fff`
-                      }
-                      alt={selectedRoom.owner.name}
-                      className="h-12 w-12 rounded-full object-cover border border-slate-200"
-                    />
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <p className="text-sm font-semibold text-slate-900">
-                          {selectedRoom.owner.name}
-                        </p>
-                        <VerificationBadge status={selectedRoom.owner.verification?.status} />
-                      </div>
-                      <p className="text-xs text-slate-500">Property Host</p>
-                      <div className="mt-1 flex flex-wrap items-center gap-3 text-xs text-slate-600">
-                        {selectedRoom.owner.email && (
-                          <span className="inline-flex items-center gap-1">
-                            <Mail className="h-3 w-3" />
-                            {selectedRoom.owner.email}
-                          </span>
-                        )}
-                        {selectedRoom.owner.phone && (
-                          <span className="inline-flex items-center gap-1">
-                            <Phone className="h-3 w-3" />
-                            {selectedRoom.owner.phone}
-                          </span>
+              {selectedRoom.owner && (() => {
+                const status = selectedRoom.inquiryStatus || 'none';
+                const canSeeContact = Boolean(selectedRoom.contactApproved || status === 'mutual');
+                return (
+                  <div className="rounded-2xl border border-slate-200 bg-slate-50/70 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                    <div className="flex items-center gap-3">
+                      <img
+                        src={
+                          selectedRoom.owner.avatar ||
+                          `https://ui-avatars.com/api/?name=${encodeURIComponent(selectedRoom.owner.name)}&background=0f766e&color=fff`
+                        }
+                        alt={selectedRoom.owner.name}
+                        className="h-12 w-12 rounded-full object-cover border border-slate-200"
+                      />
+                      <div>
+                        <div className="flex items-center gap-2">
+                          <p className="text-sm font-semibold text-slate-900">
+                            {selectedRoom.owner.name}
+                          </p>
+                          <VerificationBadge status={selectedRoom.owner.verification?.status} />
+                        </div>
+                        <p className="text-xs text-slate-500">Property Host</p>
+                        {canSeeContact ? (
+                          <div className="mt-1.5 flex flex-wrap items-center gap-3 text-xs text-slate-700">
+                            {selectedRoom.owner.email && (
+                              <a
+                                href={`mailto:${selectedRoom.owner.email}`}
+                                className="inline-flex items-center gap-1 font-medium text-brand-700 hover:underline"
+                              >
+                                <Mail className="h-3.5 w-3.5" />
+                                {selectedRoom.owner.email}
+                              </a>
+                            )}
+                            {selectedRoom.owner.phone && (
+                              <a
+                                href={`tel:${selectedRoom.owner.phone}`}
+                                className="inline-flex items-center gap-1 font-medium text-brand-700 hover:underline"
+                              >
+                                <Phone className="h-3.5 w-3.5" />
+                                {selectedRoom.owner.phone}
+                              </a>
+                            )}
+                          </div>
+                        ) : (
+                          <p className="mt-1.5 inline-flex items-center gap-1.5 text-xs text-slate-500">
+                            <Lock className="h-3.5 w-3.5 text-slate-400 shrink-0" />
+                            Email &amp; phone stay hidden until the owner approves your request.
+                          </p>
                         )}
                       </div>
                     </div>
-                  </div>
 
-                  <button
-                    type="button"
-                    disabled={roomInquiryStatus[selectedRoom._id]}
-                    onClick={() => handleRoomInterest(selectedRoom._id)}
-                    className={`rounded-xl px-4 py-2 text-xs font-semibold transition shrink-0 ${
-                      roomInquiryStatus[selectedRoom._id]
-                        ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                        : 'bg-brand-600 text-white hover:bg-brand-700'
-                    }`}
-                  >
-                    {roomInquiryStatus[selectedRoom._id] ? 'Inquiry Sent' : 'Contact Owner'}
-                  </button>
-                </div>
-              )}
+                    {status === 'mutual' ? (
+                      <span className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-50 border border-emerald-200 px-3.5 py-2 text-xs font-semibold text-emerald-700 shrink-0">
+                        <CheckCircle2 className="h-4 w-4" />
+                        Approved to Talk
+                      </span>
+                    ) : (
+                      <button
+                        type="button"
+                        disabled={status === 'interested' || status === 'declined'}
+                        onClick={() => handleRoomInterest(selectedRoom._id)}
+                        className={`rounded-xl px-4 py-2 text-xs font-semibold transition shrink-0 ${
+                          status === 'interested'
+                            ? 'bg-amber-50 text-amber-800 border border-amber-200'
+                            : status === 'declined'
+                            ? 'bg-slate-100 text-slate-500 border border-slate-200'
+                            : 'bg-brand-600 text-white hover:bg-brand-700'
+                        }`}
+                      >
+                        {status === 'interested'
+                          ? 'Awaiting Owner Approval'
+                          : status === 'declined'
+                          ? 'Request Declined'
+                          : 'Request to Contact'}
+                      </button>
+                    )}
+                  </div>
+                );
+              })()}
             </div>
           </div>
         </div>
