@@ -58,15 +58,8 @@ export async function apiFetch<T = unknown>(
     });
   } catch (err) {
     if (typeof window !== 'undefined') {
-      const isLocalHostPage =
-        window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
-      if (!isLocalHostPage && apiBase.includes('localhost')) {
-        throw new Error(
-          `Backend URL is still pointing to ${apiBase}. Set NEXT_PUBLIC_API_URL in Vercel to your Render URL and redeploy.`
-        );
-      }
       throw new Error(
-        `Cannot reach backend (${apiBase}). Ensure your Render service is awake/running and CLIENT_URL includes ${window.location.origin}.`
+        'Unable to connect to the server right now. Please try again in a moment.'
       );
     }
     throw err;
