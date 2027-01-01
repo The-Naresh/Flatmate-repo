@@ -1,4 +1,4 @@
-# NestMate — Flatmate & Room Finder Core MVP
+# SpaceMate — Flatmate & Room Finder Core MVP
 
 Full-stack MVP web application for finding compatible flatmates, browsing rooms, posting property listings, verifying user identity, and administering users and listings.
 

@@ -92,7 +92,7 @@ app.use('/uploads', express.static(path.join(__dirname, '../uploads')));
 app.get('/', (_req, res) => {
   res.json({
     status: 'ok',
-    service: 'NestMate API',
+    service: 'SpaceMate API',
     health: '/api/health',
     dbMode: getDbMode(),
   });

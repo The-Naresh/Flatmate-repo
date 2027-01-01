@@ -94,7 +94,7 @@ export default function DashboardPage() {
               <div className="relative">
                 <div className="inline-flex items-center gap-1.5 rounded-full bg-white/10 border border-white/10 px-3 py-1 text-xs font-medium text-brand-200 mb-3">
                   <Sparkles className="h-3.5 w-3.5" />
-                  Welcome back to NestMate
+                  Welcome back to SpaceMate
                 </div>
                 <h2 className="text-2xl sm:text-3xl font-bold tracking-tight">
                   Hello, {data.user.name.split(' ')[0]}!

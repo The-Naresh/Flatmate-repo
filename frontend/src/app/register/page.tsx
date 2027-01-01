@@ -92,7 +92,7 @@ export default function RegisterPage() {
           <Home className="h-6 w-6" />
         </div>
         <h1 className="mt-4 text-3xl font-bold tracking-tight text-slate-900">
-          Create your NestMate account
+          Create your SpaceMate account
         </h1>
         <p className="mt-1.5 text-sm text-slate-600">
           Enter your essentials to get started. Add phone, bio & lifestyle anytime in your profile.

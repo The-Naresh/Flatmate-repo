@@ -94,7 +94,7 @@ export default function LoginPage() {
           <Home className="h-6 w-6" />
         </div>
         <h1 className="mt-4 text-3xl font-bold tracking-tight text-slate-900">
-          Welcome to NestMate
+          Welcome to SpaceMate
         </h1>
         <p className="mt-1.5 text-sm text-slate-600">
           Sign in to access your dashboard, flatmate matches, and room listings.
@@ -244,7 +244,7 @@ export default function LoginPage() {
           )}
 
           <p className="mt-6 text-center text-sm text-slate-600">
-            New to NestMate?{' '}
+            New to SpaceMate?{' '}
             <Link href="/register" className="font-semibold text-brand-600 hover:text-brand-700">
               Create an account
             </Link>

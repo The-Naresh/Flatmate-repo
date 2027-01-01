@@ -3,7 +3,7 @@ import './globals.css';
 import { AuthProvider } from '@/context/AuthContext';
 
 export const metadata: Metadata = {
-  title: 'NestMate — Flatmate & Room Finder MVP',
+  title: 'SpaceMate — Flatmate & Room Finder MVP',
   description: 'Find compatible flatmates, browse verified rooms, and manage shared living.',
 };
 

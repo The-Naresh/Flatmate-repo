@@ -12,12 +12,12 @@ function parseFromAddress(fromRaw) {
   const match = String(fromRaw || '').match(/^\s*(?:"?([^"<]+?)"?\s*)?<([^>]+)>\s*$/);
   if (match) {
     return {
-      name: (match[1] || 'NestMate').trim(),
+      name: (match[1] || 'SpaceMate').trim(),
       email: match[2].trim(),
     };
   }
   return {
-    name: 'NestMate',
+    name: 'SpaceMate',
     email: String(fromRaw || '').trim(),
   };
 }
@@ -49,11 +49,11 @@ async function sendViaSmtp({ host, port, user, pass, from, to, subject, html }) 
 async function sendOtpEmail({ to, name, otp }) {
   const from =
     process.env.EMAIL_FROM ||
-    (process.env.SMTP_USER ? `NestMate <${process.env.SMTP_USER}>` : 'NestMate <onboarding@resend.dev>');
-  const subject = `${otp} is your NestMate verification code`;
+    (process.env.SMTP_USER ? `SpaceMate <${process.env.SMTP_USER}>` : 'SpaceMate <onboarding@resend.dev>');
+  const subject = `${otp} is your SpaceMate verification code`;
   const html = `
     <div style="font-family: Arial, sans-serif; max-width: 480px; margin: 0 auto; padding: 24px; color: #0f172a;">
-      <h2 style="margin: 0 0 12px; color: #0f766e;">Verify your NestMate email</h2>
+      <h2 style="margin: 0 0 12px; color: #0f766e;">Verify your SpaceMate email</h2>
       <p style="margin: 0 0 16px; font-size: 14px; line-height: 1.6;">
         Hi ${name || 'there'}, use the 6-digit code below to verify your email address. It expires in 10 minutes.
       </p>
@@ -61,7 +61,7 @@ async function sendOtpEmail({ to, name, otp }) {
         ${otp}
       </div>
       <p style="margin: 16px 0 0; font-size: 12px; color: #64748b;">
-        If you didn't create a NestMate account, you can safely ignore this email.
+        If you didn't create a SpaceMate account, you can safely ignore this email.
       </p>
     </div>
   `;
@@ -127,7 +127,7 @@ async function sendOtpEmail({ to, name, otp }) {
     throw new Error('No email provider configured (set BREVO_API_KEY, RESEND_API_KEY, or SMTP_*).');
   }
 
-  console.log(`[NestMate OTP] Verification code for ${to}: ${otp}`);
+  console.log(`[SpaceMate OTP] Verification code for ${to}: ${otp}`);
   return { delivered: false, channel: 'console' };
 }
 

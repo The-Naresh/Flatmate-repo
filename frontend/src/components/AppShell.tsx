@@ -60,7 +60,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       : []),
   ];
 
-  const pageTitle = PAGE_TITLES[pathname] || 'NestMate';
+  const pageTitle = PAGE_TITLES[pathname] || 'SpaceMate';
 
   return (
     <div className="min-h-screen flex text-slate-900">
@@ -84,7 +84,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
               <Home className="h-5 w-5" />
             </div>
             <div>
-              <span className="font-bold text-lg tracking-tight text-slate-900">NestMate</span>
+              <span className="font-bold text-lg tracking-tight text-slate-900">SpaceMate</span>
               <span className="block text-[10px] uppercase tracking-wider text-slate-400 font-semibold -mt-1">
                 Flatmate MVP
               </span>
